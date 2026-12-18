@@ -130,7 +130,7 @@ async function gisheAc(N, gecenHafta, mevcut, hazir = null) {
   for (const m of snap.maclar) { m.sa = m.sa.map(() => 0); m.sb = m.sb.map(() => 0); } // hafta başlamadı: herkes sıfırdan
   snap.takvim = await takvim(gunler);
   const ilk = gunler.map(g => snap.takvim[g]?.ilk).filter(Boolean).sort()[0]; if (!ilk) throw new Error('haftada maç bulunamadı');
-  const kapanis = new Date(new Date(ilk).getTime() - 5 * 60e3);
+  const kapanis = process.env.KAPANIS ? new Date(process.env.KAPANIS) : new Date(new Date(ilk).getTime() - 5 * 60e3); // KAPANIS: demo için elle kapanış
   if (simdi >= kapanis) { log(`Hafta ${N} gişesi zaten kapanmış olmalı; açılmadı.`); return null; }
   const gecen = await gecenToplam(snap, gecenHafta);
   if (process.env.KAYDET) fs.writeFileSync(process.env.KAYDET, JSON.stringify(snap));
@@ -144,7 +144,7 @@ async function gisheAc(N, gecenHafta, mevcut, hazir = null) {
     const w = db.batch(), kap = TS.fromDate(kapanis), gnc = TS.fromDate(simdi);
     for (const [id, d] of Object.entries(docs)) w.set(db.doc('maclar/' + id), { ...d, durum: 'acik', kapanis: kap, guncel: gnc });
     w.set(db.doc('meta/durum'), { ...meta, kapanis: kap, guncel: gnc }, { merge: true }); w.set(db.doc('ozel/ayar'), { ntfy: process.env.NTFY_TOPIC || '' }, { merge: true }); await w.commit();
-    if (!mevcut) await bildir(`Hafta ${N} gişesi açıldı ☕`, `${B.giris}\nKapanış: ${trSaat(kapanis)}`);
+    if (!mevcut || process.env.DEMO_AC) await bildir(`Hafta ${N} gişesi açıldı ☕`, `${B.giris}\nKapanış: ${trSaat(kapanis)}`);
     log(`Hafta ${N} tahmin tahtası ${mevcut ? 'güncellendi' : 'açıldı'}. Kapanış ${kapanis.toISOString()} (TR ${trSaat(kapanis)}).`);
   } else {
     fs.writeFileSync(P('docs/demo.json'), JSON.stringify({ meta: { ...meta, hafta: N - 1, kapanis: kapanis.getTime(), guncel: simdi.getTime() }, maclar: Object.entries(docs).map(([id, d]) => ({ id, ...d, durum: 'acik', kapanis: kapanis.getTime() })) }));
@@ -169,8 +169,11 @@ async function main() {
   let meta = db ? (await db.doc('meta/durum').get()).data() || {} : {};
   const kapanis = meta.kapanis?.toDate?.();
   // 1) gişe kapandıysa kuponları aç
-  if (db && meta.acikHafta && kapanis && simdi >= kapanis) { await kuponlariAc(meta.acikHafta); meta = (await db.doc('meta/durum').get()).data(); }
+  if (db && meta.acikHafta && kapanis && (simdi >= kapanis || process.env.ISINLAN)) { await kuponlariAc(meta.acikHafta); meta = (await db.doc('meta/durum').get()).data(); }
   if (process.env.SADECE_AC) return;
+  if (process.env.DEMO_AC) { // demo: GUN'deki haftanın gişesini o pazartesi sabahıymış gibi aç (oranlar hafta başı, toplamlar sıfır)
+    const snap = await goruntu(CFG.lig, monday(gun)); log(`Demo: hafta ${snap.hafta} (${monday(gun)}) hafta başıymış gibi açılıyor.`);
+    gun = monday(gun); await gisheAc(snap.hafta, snap.hafta - 1, true, snap); return; }
   if (process.env.HATIRLAT) { // pazar akşamı ve pazartesi akşamı: kuponunu doldurmayanlara hatırlatma
     if (!meta.acikHafta || !kapanis || simdi >= kapanis) return log('Açık gişe yok, hatırlatma atlandı.');
     const dolu = new Set((await db.collection('girisler').where('hafta', '==', meta.acikHafta).get()).docs.map(d => d.data().takim));

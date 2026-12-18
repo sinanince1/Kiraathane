@@ -14,6 +14,18 @@ on:
         description: 'Açık haftanın oranlarını şimdi yeniden hesapla (sakatlık haberi vb.)'
         type: boolean
         default: false
+      demo_gun:
+        description: 'Demo: bu tarihin haftasını pazartesi sabahıymış gibi aç (ör. 2026-12-14). Normal çalışmada boş bırak.'
+        type: string
+        default: ''
+      kapanis:
+        description: 'Demo: gişenin kapanacağı an (UTC, ör. 2026-12-18T20:00:00Z)'
+        type: string
+        default: ''
+      isinlan:
+        description: 'Demo bitti: gişeyi şimdi kapat, kuponları aç, bugüne dön'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: { group: kasa, cancel-in-progress: false }
@@ -32,6 +44,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           YENILE: ${{ inputs.yenile && '1' || '' }}
+          GUN: ${{ inputs.demo_gun }}
+          DEMO_AC: ${{ inputs.demo_gun != '' && inputs.demo_gun != null && '1' || '' }}
+          KAPANIS: ${{ inputs.kapanis }}
+          ISINLAN: ${{ inputs.isinlan && '1' || '' }}
           HATIRLAT: ${{ (github.event.schedule == '0 17 * * 0' || github.event.schedule == '0 15 * * 1') && '1' || '' }}
           SADECE_AC: ${{ (github.event.schedule == '15 1 * * 2' || github.event.schedule == '15 4 * * 2') && '1' || '' }}
         run: node scripts/calistir.mjs
