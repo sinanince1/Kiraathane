@@ -1,0 +1,20 @@
+name: Temizle (eski verileri sil)
+on:
+  workflow_dispatch:
+    inputs:
+      onay:
+        description: 'Eski kuponlar, cüzdanlar, maçlar ve laflar silinsin (takım seçimleri kalır)'
+        type: boolean
+        default: false
+jobs:
+  temizle:
+    if: ${{ inputs.onay }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --silent
+      - run: node scripts/temizle.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

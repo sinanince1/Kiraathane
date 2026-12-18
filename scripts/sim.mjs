@@ -27,9 +27,10 @@ function plan(takim, gunler, takvim) {
   for (const g of gunler) { const oyn = new Set(takvim[g]?.takimlar || []); for (const p of diz(aktif.filter(p => oyn.has(p.nba)))) out.push(p); }
   return out;
 }
+let FORM = 0.07;
 function ornek(planL, bas, t) { // t: 11'lik toplam dizisi (üzerine eklenir)
   for (let k = 0; k < 11; k++) t[k] = bas[k];
-  const form = Math.exp(0.07 * norm()); // takımın haftalık formu: kadro hamleleri, dinlendirme gibi modelin göremediği şeyler
+  const form = Math.exp(FORM * norm()); // takımın haftalık formu: kadro hamleleri, dinlendirme gibi modelin göremediği şeyler
   for (const p of planL) {
     if (R() > oynar(p)) continue;
     const m = form * Math.exp(0.22 * norm() - 0.0242), s = p.s; // süre/rol oynaklığı (ortalama 1)
@@ -68,8 +69,9 @@ export const iyiSecim = hafta => IYI_SIRA[(hafta + 4) % IYI_SIRA.length];
 const yuvar = (k, v) => /(^|_)(fg|ft)$/.test(k) ? Math.round(v * 1000) / 1000 : v;
 
 // gecen: { takımNo: [11'lik toplam] } geçen haftanın kesin toplamları (özel bahislerde "Geçen hafta ..." bilgisi için)
-export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor = 1.10, marjOzel = 1.10, gecen = {} } = {}) {
-  R = tohum == null ? Math.random : mulberry(tohum);
+// form: takımın haftalık formu oynaklığı. Hafta başlamadan (önHafta) daha belirsiz: sakatlık, kadro hamlesi, dinlendirme henüz bilinmiyor.
+export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor = 1.10, marjOzel = 1.10, gecen = {}, form = 0.07 } = {}) {
+  R = tohum == null ? Math.random : mulberry(tohum); FORM = form;
   const gunler = Object.keys(snap.takvim).sort(), M = snap.maclar, n = M.length;
   const pl = M.map(mc => [plan(snap.takimlar[mc.a], gunler, snap.takvim), plan(snap.takimlar[mc.b], gunler, snap.takvim)]);
   const T = M.map(() => [new Array(11), new Array(11)]), A = M.map(() => ({ ms: [0, 0, 0], sk: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], ort: [new Array(11).fill(0), new Array(11).fill(0)] }));

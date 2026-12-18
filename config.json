@@ -1,12 +1,64 @@
 {
   "lig": 36608,
-  "baslangic": 1000,
-  "maas": 200,
-  "minKupon": 10,
-  "seriIkram": 100,
-  "teselliCayi": 75,
-  "cikartma": 5,
   "sim": 5000,
   "model": "claude-haiku-5-5",
-  "haftaBitis": {}
+  "haftaBitis": {},
+  "puan": {
+    "kazanan": 10,
+    "skor": 5,
+    "skorTavan": 50,
+    "ozel": 10,
+    "tam": 50
+  },
+  "seviyeler": [
+    {
+      "esik": 0,
+      "ad": "Çırak",
+      "cik": [
+        "cay",
+        "alkis"
+      ]
+    },
+    {
+      "esik": 100,
+      "ad": "Müdavim",
+      "cik": [
+        "yuru",
+        "aynen"
+      ]
+    },
+    {
+      "esik": 250,
+      "ad": "Tavlacı",
+      "cik": [
+        "patates",
+        "el"
+      ]
+    },
+    {
+      "esik": 450,
+      "ad": "Okey Ustası",
+      "cik": [
+        "cop",
+        "terlik"
+      ]
+    },
+    {
+      "esik": 700,
+      "ad": "Masa Sahibi",
+      "cik": [
+        "nazar",
+        "yatar"
+      ]
+    },
+    {
+      "esik": 1000,
+      "ad": "Kahvehane Ağası",
+      "cik": [
+        "kral",
+        "ins"
+      ]
+    }
+  ],
+  "onHaftaForm": 0.2
 }

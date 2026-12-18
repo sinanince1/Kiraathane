@@ -1,12 +1,17 @@
 name: Kıraathane
 on:
   schedule:
-    - cron: '0 7 * * *'    # TR 10:00 — gece maçları bitti: sonuçlar, maaş, yeni günün oranları
-    - cron: '0 8 * * *'    # TR 11:00 — ilki gecikir ya da uzayan maç yüzünden yayınlamazsa (yayınlandıysa atlar)
+    - cron: '0 5 * * 0'    # pazar TR 08:00 — gelecek haftanın tahmin gişesi açılır
+    - cron: '0 7 * * *'    # her gün TR 10:00 — canlı skorlar; pazartesi: biten haftanın puanları + son oranlar
+    - cron: '0 8 * * *'    # TR 11:00 — ilki gecikir ya da uzayan maç yüzünden yapamazsa (yapıldıysa atlar)
+    - cron: '0 17 * * 0'   # pazar TR 20:00 — hatırlatma: kuponu boş olanlar
+    - cron: '0 15 * * 1'   # pazartesi TR 18:00 — son saatler hatırlatması
+    - cron: '15 1 * * 2'   # salı TR 04:15 — gişe kapandı: kuponlar herkese açılır
+    - cron: '15 4 * * 2'   # salı TR 07:15 — kapanış geç olduysa ikinci deneme
   workflow_dispatch:
     inputs:
       yenile:
-        description: 'Bugünün oranlarını yeniden hesapla (sakatlık haberi vb.)'
+        description: 'Açık haftanın oranlarını şimdi yeniden hesapla (sakatlık haberi vb.)'
         type: boolean
         default: false
 permissions:
@@ -21,12 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --silent
-      - name: Sonuçlar, maaş, oranlar
+      - name: Kuponlar, puanlar, oranlar
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           YENILE: ${{ inputs.yenile && '1' || '' }}
+          HATIRLAT: ${{ (github.event.schedule == '0 17 * * 0' || github.event.schedule == '0 15 * * 1') && '1' || '' }}
+          SADECE_AC: ${{ (github.event.schedule == '15 1 * * 2' || github.event.schedule == '15 4 * * 2') && '1' || '' }}
         run: node scripts/calistir.mjs
       - name: Çalışma kaydını sakla
         if: always()

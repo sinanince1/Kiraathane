@@ -1,14 +1,19 @@
 rules_version = '2';
-// Kıraathane kuralları. Kasa (GitHub Actions, yönetici anahtarıyla) bu kurallardan muaftır: oranları, sonuçları, ödemeleri ve maaşı o yazar.
-// Oyuncular yalnızca: (1) bir kez takım seçer, (2) kupon basar. Kupon basarken oran, kapanış saati, bakiye ve "kendi maçı" kuralı burada denetlenir.
+// Kıraathane kuralları. Kasa (GitHub Actions, yönetici anahtarıyla) bu kurallardan muaftır: oranları, sonuçları ve puanları o yazar.
+// Oyuncular yalnızca: (1) bir kez takım seçer, (2) açık haftaya tek kupon doldurur (gişe kapanana kadar değiştirebilir),
+// (3) açılmış kuponlara emoji, yorum ve seviyesinin açtığı çıkartmaları atar.
 service cloud.firestore {
   match /databases/{db}/documents {
     function giris() { return request.auth != null; }
+    function meta() { return get(/databases/$(db)/documents/meta/durum).data; }
+    function benimTakim() { return get(/databases/$(db)/documents/kullanicilar/$(request.auth.uid)).data.takim; }
 
     match /meta/{d} { allow read: if true; }
     match /maclar/{d} { allow read: if true; }
+    match /ozel/{d} { allow read: if giris(); } // lig içi ayarlar (bildirim kanalı)
+    match /puanlar/{uid} { allow read: if giris(); } // yalnızca kasa yazar
 
-    // Takım seçimi: takimlar/{no} + kullanicilar/{uid} + cuzdanlar/{uid} tek seferde, bir kez oluşturulur.
+    // Takım seçimi: takimlar/{no} + kullanicilar/{uid} tek seferde, bir kez oluşturulur.
     match /takimlar/{no} {
       allow read: if giris();
       allow create: if giris() && no.matches('^[0-9]+$')
@@ -22,78 +27,50 @@ service cloud.firestore {
       allow create: if giris() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['takim', 'ad']) && request.resource.data.takim is int
         && request.resource.data.ad is string && request.resource.data.ad.size() <= 30
-        && string(request.resource.data.takim) in get(/databases/$(db)/documents/meta/durum).data.takimlar
-        && getAfter(/databases/$(db)/documents/takimlar/$(string(request.resource.data.takim))).data.uid == uid
-        && existsAfter(/databases/$(db)/documents/cuzdanlar/$(uid));
+        && string(request.resource.data.takim) in meta().takimlar
+        && getAfter(/databases/$(db)/documents/takimlar/$(string(request.resource.data.takim))).data.uid == uid;
     }
-    match /cuzdanlar/{uid} {
+
+    // Haftalık kupon: kimlik {hafta}_{uid}. Gişe açıkken yalnızca sahibi görür ve değiştirir; kapanınca kasa herkese açar.
+    // İçerik (hangi seçenek, kendi maçında yalnızca kendi kazanması) puanlarken kasada denetlenir; oranlar kupona yazılmaz.
+    match /kuponlar/{id} {
+      allow get: if giris() && (resource == null || resource.data.uid == request.auth.uid || resource.data.acik == true);
+      allow list: if giris() && (resource.data.acik == true || resource.data.uid == request.auth.uid);
+      allow create, update: if giris()
+        && id == string(meta().acikHafta) + '_' + request.auth.uid
+        && request.time < meta().kapanis
+        && request.resource.data.keys().hasOnly(['uid', 'takim', 'hafta', 'acik', 't', 'secim', 'ozel'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.takim == benimTakim()
+        && request.resource.data.hafta == meta().acikHafta
+        && request.resource.data.acik == false
+        && request.resource.data.t == request.time
+        && request.resource.data.secim is map && request.resource.data.secim.size() <= 10
+        && request.resource.data.ozel is map && request.resource.data.ozel.size() <= 2
+        && (resource == null || resource.data.acik == false);
+    }
+    // Kimin doldurduğu (içeriği değil): gişe açıkken herkes görür
+    match /girisler/{id} {
       allow read: if giris();
-      allow create: if giris() && uid == request.auth.uid
-        && !exists(/databases/$(db)/documents/kullanicilar/$(uid))
-        && getAfter(/databases/$(db)/documents/kullanicilar/$(uid)).data.takim == request.resource.data.takim
-        && request.resource.data.keys().hasOnly(['takim', 'bakiye', 'yatan', 'sonKupon', 'kar', 'kazanan', 'kaybeden', 'iflas', 'maas', 'maasHafta'])
-        && request.resource.data.bakiye == get(/databases/$(db)/documents/meta/durum).data.ayar.baslangic
-        && request.resource.data.yatan == 0 && request.resource.data.sonKupon == '' && request.resource.data.kar == 0
-        && request.resource.data.kazanan == 0 && request.resource.data.kaybeden == 0 && request.resource.data.iflas == 0
-        && request.resource.data.maas == 0 && request.resource.data.maasHafta == get(/databases/$(db)/documents/meta/durum).data.hafta;
-      // Çıkartma atarken: bakiye tam çıkartma ücreti kadar düşer.
-      allow update: if giris() && uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bakiye', 'sonCikartma'])
-        && (!('sonCikartma' in resource.data) || request.resource.data.sonCikartma != resource.data.sonCikartma)
-        && !exists(/databases/$(db)/documents/cikartmalar/$(request.resource.data.sonCikartma))
-        && getAfter(/databases/$(db)/documents/cikartmalar/$(request.resource.data.sonCikartma)).data.uid == uid
-        && request.resource.data.bakiye == resource.data.bakiye - get(/databases/$(db)/documents/meta/durum).data.ayar.cikartma
-        && request.resource.data.bakiye >= 0;
-      // Kupon basarken: bakiye tam kupon tutarı kadar düşer, başka hiçbir alan değişemez.
-      allow update: if giris() && uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bakiye', 'yatan', 'sonKupon'])
-        && request.resource.data.sonKupon != resource.data.sonKupon
-        && !exists(/databases/$(db)/documents/kuponlar/$(request.resource.data.sonKupon))
-        && getAfter(/databases/$(db)/documents/kuponlar/$(request.resource.data.sonKupon)).data.uid == uid
-        && request.resource.data.bakiye == resource.data.bakiye - getAfter(/databases/$(db)/documents/kuponlar/$(request.resource.data.sonKupon)).data.tutar
-        && request.resource.data.yatan == resource.data.yatan + getAfter(/databases/$(db)/documents/kuponlar/$(request.resource.data.sonKupon)).data.tutar
-        && request.resource.data.bakiye >= 0;
+      allow create, update: if giris()
+        && id == string(meta().acikHafta) + '_' + request.auth.uid
+        && request.time < meta().kapanis
+        && request.resource.data.keys().hasOnly(['takim', 'hafta', 't'])
+        && request.resource.data.takim == benimTakim() && request.resource.data.hafta == meta().acikHafta
+        && request.resource.data.t == request.time;
     }
 
-    // Bir bacak: maç açık, gişe kapanmamış, oran tahtadakiyle aynı, kendi maçında yalnızca kendine.
-    function bacakOk(b, takim, hafta) {
-      let m = get(/databases/$(db)/documents/maclar/$(b.m)).data;
-      return b.keys().hasOnly(['m', 's', 'o']) && m.durum == 'acik' && m.hafta == hafta && request.time < m.kapanis
-        && b.s in m.sel && m.sel[b.s].o == b.o
-        && ((m.a != takim && m.b != takim) || m.sel[b.s].t == takim)
-        && !('y' in m.sel[b.s] && m.sel[b.s].y == takim); // özel bahiste kendi takımına oynanamayan seçenek
-    }
-    function farkli(l) { // aynı maçtan iki bacak olmaz
-      return (l.size() < 2 || l[0].m != l[1].m)
-        && (l.size() < 3 || (l[0].m != l[2].m && l[1].m != l[2].m))
-        && (l.size() < 4 || (l[0].m != l[3].m && l[1].m != l[3].m && l[2].m != l[3].m));
-    }
-    match /ozel/{d} { allow read: if giris(); } // lig içi ayarlar (bildirim kanalı)
-
-    // Kupona laf atma: kupon başına kişi başı tek emoji + serbest yorumlar
-    function kuponHafta(k) { return get(/databases/$(db)/documents/kuponlar/$(k)).data.hafta; }
-    function benimTakim() { return get(/databases/$(db)/documents/kullanicilar/$(request.auth.uid)).data.takim; }
-    match /tepkiler/{id} {
+    // Açılmış kupona laf atma
+    function kupon(k) { return get(/databases/$(db)/documents/kuponlar/$(k)).data; }
+    match /tepkiler/{id} { // kupon başına kişi başı tek emoji
       allow read: if giris();
       allow create, update: if giris() && id == request.resource.data.kupon + '_' + request.auth.uid
         && request.resource.data.keys().hasOnly(['kupon', 'uid', 'takim', 'hafta', 'emoji'])
         && request.resource.data.uid == request.auth.uid && request.resource.data.takim == benimTakim()
         && request.resource.data.emoji in ['🤡', '🔥', '🧿', '😂', '💀', '👏']
-        && request.resource.data.hafta == kuponHafta(request.resource.data.kupon);
+        && kupon(request.resource.data.kupon).acik == true
+        && request.resource.data.hafta == kupon(request.resource.data.kupon).hafta;
       allow delete: if giris() && resource.data.uid == request.auth.uid;
-    }
-    // Çıkartma: ücretli, parası kupon sahibine gider (kasa sabah yatırır). Kendi kuponuna atılmaz.
-    match /cikartmalar/{id} {
-      allow read: if giris();
-      allow create: if giris()
-        && request.resource.data.keys().hasOnly(['kupon', 'uid', 'takim', 'hafta', 'tur', 'alici', 'odendi', 't'])
-        && request.resource.data.uid == request.auth.uid && request.resource.data.takim == benimTakim()
-        && request.resource.data.tur in ['patates', 'cop', 'el', 'ins', 'yuru', 'aynen', 'cay', 'alkis', 'kral', 'yatar', 'terlik', 'nazar']
-        && request.resource.data.odendi == false && request.resource.data.t == request.time
-        && request.resource.data.hafta == kuponHafta(request.resource.data.kupon)
-        && request.resource.data.alici == get(/databases/$(db)/documents/kuponlar/$(request.resource.data.kupon)).data.uid
-        && request.resource.data.alici != request.auth.uid
-        && getAfter(/databases/$(db)/documents/cuzdanlar/$(request.auth.uid)).data.sonCikartma == id;
     }
     match /yorumlar/{id} {
       allow read: if giris();
@@ -102,27 +79,26 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid && request.resource.data.takim == benimTakim()
         && request.resource.data.metin is string && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 140
         && request.resource.data.t == request.time
-        && request.resource.data.hafta == kuponHafta(request.resource.data.kupon);
+        && kupon(request.resource.data.kupon).acik == true
+        && request.resource.data.hafta == kupon(request.resource.data.kupon).hafta;
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
-
-    match /kuponlar/{id} {
+    // Çıkartma: bedava ama seviyeyle açılır. Kişi başı bir kupona en fazla 3 (kimlik {kupon}_{uid}_{1|2|3}), kendi kuponuna atılmaz.
+    function esik(tur) { return { 'cay': 0, 'alkis': 0, 'yuru': 100, 'aynen': 100, 'patates': 250, 'el': 250, 'cop': 450, 'terlik': 450, 'nazar': 700, 'yatar': 700, 'kral': 1000, 'ins': 1000 }[tur]; }
+    function puanim() { let p = /databases/$(db)/documents/puanlar/$(request.auth.uid); return exists(p) ? get(p).data.toplam : 0; }
+    match /cikartmalar/{id} {
       allow read: if giris();
       allow create: if giris()
-        && request.resource.data.keys().hasOnly(['uid', 'takim', 'hafta', 'bacak', 'tutar', 'durum', 'odeme', 't', 'kaynak'])
-        && (!('kaynak' in request.resource.data) || (request.resource.data.kaynak is string && request.resource.data.kaynak.size() <= 40)) // "sen de bas": ortak olunan kupon
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.takim == get(/databases/$(db)/documents/kullanicilar/$(request.auth.uid)).data.takim
-        && request.resource.data.tutar is int
-        && request.resource.data.tutar >= get(/databases/$(db)/documents/meta/durum).data.ayar.minKupon
-        && request.resource.data.durum == 'acik' && request.resource.data.odeme == 0 && request.resource.data.t == request.time
-        && request.resource.data.bacak is list && request.resource.data.bacak.size() >= 1 && request.resource.data.bacak.size() <= 4
-        && getAfter(/databases/$(db)/documents/cuzdanlar/$(request.auth.uid)).data.sonKupon == id
-        && farkli(request.resource.data.bacak)
-        && bacakOk(request.resource.data.bacak[0], request.resource.data.takim, request.resource.data.hafta)
-        && (request.resource.data.bacak.size() < 2 || bacakOk(request.resource.data.bacak[1], request.resource.data.takim, request.resource.data.hafta))
-        && (request.resource.data.bacak.size() < 3 || bacakOk(request.resource.data.bacak[2], request.resource.data.takim, request.resource.data.hafta))
-        && (request.resource.data.bacak.size() < 4 || bacakOk(request.resource.data.bacak[3], request.resource.data.takim, request.resource.data.hafta));
+        && id in [request.resource.data.kupon + '_' + request.auth.uid + '_1', request.resource.data.kupon + '_' + request.auth.uid + '_2', request.resource.data.kupon + '_' + request.auth.uid + '_3']
+        && request.resource.data.keys().hasOnly(['kupon', 'uid', 'takim', 'hafta', 'tur', 'alici', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.takim == benimTakim()
+        && request.resource.data.tur in ['patates', 'cop', 'el', 'ins', 'yuru', 'aynen', 'cay', 'alkis', 'kral', 'yatar', 'terlik', 'nazar']
+        && (esik(request.resource.data.tur) == 0 || puanim() >= esik(request.resource.data.tur))
+        && request.resource.data.t == request.time
+        && kupon(request.resource.data.kupon).acik == true
+        && request.resource.data.hafta == kupon(request.resource.data.kupon).hafta
+        && request.resource.data.alici == kupon(request.resource.data.kupon).uid
+        && request.resource.data.alici != request.auth.uid;
     }
   }
 }
