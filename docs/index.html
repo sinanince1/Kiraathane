@@ -129,6 +129,9 @@ code.kanal{display:block;background:#0006;border-radius:8px;padding:8px;margin-t
 .damga.vur::after{content:"";position:absolute;inset:-6px;border:3px solid currentColor;border-radius:12px;animation:halka .65s ease-out both}
 @keyframes halka{from{transform:scale(.8);opacity:.9}to{transform:scale(2);opacity:0}}
 #fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+#ptr{position:fixed;left:50%;top:calc(-46px + env(safe-area-inset-top));z-index:30;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#0f2a20;border:1px solid var(--gold);box-shadow:0 6px 16px #0008;display:grid;place-items:center;opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s}
+#ptr svg{width:22px;height:22px}#ptr.cek{transition:none}#ptr.don svg{animation:ptrDon .8s linear infinite}
+@keyframes ptrDon{to{transform:rotate(360deg)}}
 .p{position:fixed;transform:translate(-50%,-50%);will-change:transform;line-height:1}
 .p .kapak{transform-box:fill-box;transform-origin:100% 100%;transition:transform .25s}.p.acik .kapak{transform:rotate(40deg) translate(4px,-8px)}
 .zar{display:grid;place-items:center;width:42px;height:42px;font-size:54px;line-height:.8;color:#2b2116;background:#fffaf0;border-radius:9px;box-shadow:0 5px 12px #0008;overflow:hidden}
@@ -550,6 +553,7 @@ nav{background:#0c261ff7}nav button{font-size:12px;min-height:68px;font-weight:6
 <nav id="nav"></nav>
 <div id="perde" hidden></div>
 <div id="toren" hidden></div>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#e7b84b" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></div>
 <div id="fx"></div>
 <div id="toast" role="status"></div>
 
@@ -951,7 +955,7 @@ async function demoKur() {
     if (kayit.takim) { S.user = { uid: 'ben' }; S.ben = { takim: kayit.takim, ad: 'Sen (demo)' }; S.takimlar[kayit.takim] = { ad: 'Sen' }; S.cuzdanlar.ben = kayit.cuzdan; S.kuponlar.push(...(kayit.kuponlar || [])); S.tepkiler.push(...(kayit.tepkiler || [])); S.yorumlar.push(...(kayit.yorumlar || [])); S.cikartmalar.push(...(kayit.cikartmalar || [])); } else { S.user = S.giris ? { uid: 'ben' } : null; S.ben = null; }
     S.kuponlar.sort((a, b) => b.hafta - a.hafta || b.t - a.t); };
   kur();
-  API = { giris: async () => { S.giris = true; kur(); }, cikis: async () => { S.giris = false; kayit = { hafta: W }; yaz(); depo.yaz('kiraathane-gorulen', null); depo.yaz('kiraathane-toren', 0); kur(); },
+  API = { yenile: async () => { kur(); ciz(); }, giris: async () => { S.giris = true; kur(); }, cikis: async () => { S.giris = false; kayit = { hafta: W }; yaz(); depo.yaz('kiraathane-gorulen', null); depo.yaz('kiraathane-toren', 0); kur(); },
     takimSec: async no => { kayit.takim = no; kayit.cuzdan = { takim: no, bakiye: d.meta.ayar.baslangic, kar: 0, yatan: 0, kazanan: 1, kaybeden: 1, iflas: 0, seri: 0 }; kayit.tepkiler = []; kayit.yorumlar = []; kayit.cikartmalar = [];
       const g = normal.filter(m => m.a !== no && m.b !== no && m.sel.ms_1); // geçen haftadan biri tutmuş biri yatmış iki örnek kupon (animasyonu görmek için)
       kayit.kuponlar = [{ id: 'g1', uid: 'ben', takim: no, hafta: W - 1, t: simdi - 160 * 3600e3, bacak: [{ m: g[0].id, s: 'ms_1', o: g[0].sel.ms_1.o }], tutar: 100, durum: 'kazandi', odeme: Math.floor(100 * g[0].sel.ms_1.o), sonuc: ['K'] },
@@ -971,17 +975,29 @@ async function canliKur() {
   const app = initializeApp(CFG), auth = A.getAuth(app), db = F.getFirestore(app), ms = t => t?.toMillis ? t.toMillis() : +t || 0;
   const dinlemeHata = (ad, e) => { console.error('Dinleme hatası', ad, e); toast(`Canlı bağlantı koptu (${ad}: ${e.code || e.message}). Sayfayı yenile.`, 6000); };
   let dinle = [], haftaDinle = [], anahtar = '';
-  const liste = (ad, hedef, sirala) => F.onSnapshot(F.query(F.collection(db, ad), F.where('hafta', '>=', S.meta.hafta - S.geri)), q => { S[hedef] = q.docs.map(d => ({ id: d.id, ...d.data(), ...(d.data().t !== undefined ? { t: ms(d.data().t) || Date.now() } : {}), ...(d.data().kapanis ? { kapanis: ms(d.data().kapanis) } : {}) })); if (sirala) S[hedef].sort(sirala); ciz(); }, e => dinlemeHata(ad, e));
+  const sorgu = ad => F.query(F.collection(db, ad), F.where('hafta', '>=', S.meta.hafta - S.geri));
+  const donus = q => q.docs.map(d => ({ id: d.id, ...d.data(), ...(d.data().t !== undefined ? { t: ms(d.data().t) || Date.now() } : {}), ...(d.data().kapanis ? { kapanis: ms(d.data().kapanis) } : {}) }));
+  const SIRA = { kuponlar: (a, b) => b.hafta - a.hafta || b.t - a.t };
+  const liste = (ad, hedef, sirala) => F.onSnapshot(sorgu(ad), q => { S[hedef] = donus(q); if (sirala) S[hedef].sort(sirala); ciz(); }, e => dinlemeHata(ad, e));
   const haftaAbone = () => { const h = S.meta?.hafta, k = `${h}|${S.geri}|${S.user?.uid || ''}`; if (h == null || k === anahtar) return; anahtar = k; haftaDinle.forEach(u => u()); haftaDinle = [liste('maclar', 'maclar')];
-    if (S.user) haftaDinle.push(liste('kuponlar', 'kuponlar', (a, b) => b.hafta - a.hafta || b.t - a.t), liste('tepkiler', 'tepkiler'), liste('yorumlar', 'yorumlar'), liste('cikartmalar', 'cikartmalar')); };
+    if (S.user) haftaDinle.push(liste('kuponlar', 'kuponlar', SIRA.kuponlar), liste('tepkiler', 'tepkiler'), liste('yorumlar', 'yorumlar'), liste('cikartmalar', 'cikartmalar')); };
   F.onSnapshot(F.doc(db, 'meta/durum'), d => { const m = d.data(); S.meta = m ? { ...m, kapanis: ms(m.kapanis), guncel: ms(m.guncel) } : null; S.hazir = true; haftaAbone(); ciz(); }, e => { S.hazir = true; ciz(); toast('Kasaya bağlanılamadı: ' + e.code); });
-  A.onAuthStateChanged(auth, u => { dinle.forEach(x => x()); dinle = []; S.user = u ? { uid: u.uid, ad: u.displayName || '' } : null; S.ben = null; S.cuzdanlar = {}; S.kuponlar = []; S.tepkiler = []; S.yorumlar = []; S.cikartmalar = []; S.takimlar = {}; S.ntfy = '';
-    if (u) { dinle.push(F.onSnapshot(F.doc(db, 'kullanicilar/' + u.uid), d => { S.ben = d.exists() ? d.data() : null; ciz(); }, e => dinlemeHata('kullanicilar', e)));
+  const kisiAbone = u => { dinle.forEach(x => x()); dinle = []; if (!u) return;
+    { dinle.push(F.onSnapshot(F.doc(db, 'kullanicilar/' + u.uid), d => { S.ben = d.exists() ? d.data() : null; ciz(); }, e => dinlemeHata('kullanicilar', e)));
       dinle.push(F.onSnapshot(F.collection(db, 'cuzdanlar'), q => { S.cuzdanlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }, e => dinlemeHata('cuzdanlar', e)));
       dinle.push(F.onSnapshot(F.collection(db, 'takimlar'), q => { S.takimlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }, e => dinlemeHata('takimlar', e)));
-      dinle.push(F.onSnapshot(F.doc(db, 'ozel/ayar'), d => { S.ntfy = d.data()?.ntfy || ''; ciz(); }, () => {})); }
-    haftaAbone(); ciz(); });
-  API = { giris: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()), cikis: () => A.signOut(auth), geri: haftaAbone,
+      dinle.push(F.onSnapshot(F.doc(db, 'ozel/ayar'), d => { S.ntfy = d.data()?.ntfy || ''; ciz(); }, () => {})); } };
+  A.onAuthStateChanged(auth, u => { S.user = u ? { uid: u.uid, ad: u.displayName || '' } : null; S.ben = null; S.cuzdanlar = {}; S.kuponlar = []; S.tepkiler = []; S.yorumlar = []; S.cikartmalar = []; S.takimlar = {}; S.ntfy = '';
+    kisiAbone(u); haftaAbone(); ciz(); });
+  // Yenile: sunucudan taze oku, sonra canlı dinlemeyi baştan kur (telefonda bağlantı takılırsa kurtarır)
+  const yenile = async () => { const u = auth.currentUser, md = await F.getDocFromServer(F.doc(db, 'meta/durum')), m = md.data();
+    if (m) S.meta = { ...m, kapanis: ms(m.kapanis), guncel: ms(m.guncel) };
+    if (S.meta) { const adlar = ['maclar', ...(u ? ['kuponlar', 'tepkiler', 'yorumlar', 'cikartmalar'] : [])];
+      const qs = await Promise.all(adlar.map(ad => F.getDocsFromServer(sorgu(ad)))); adlar.forEach((ad, i) => { S[ad] = donus(qs[i]); if (SIRA[ad]) S[ad].sort(SIRA[ad]); }); }
+    if (u) { const [k, c, t] = await Promise.all([F.getDocFromServer(F.doc(db, 'kullanicilar/' + u.uid)), F.getDocsFromServer(F.collection(db, 'cuzdanlar')), F.getDocsFromServer(F.collection(db, 'takimlar'))]);
+      S.ben = k.exists() ? k.data() : null; S.cuzdanlar = Object.fromEntries(c.docs.map(d => [d.id, d.data()])); S.takimlar = Object.fromEntries(t.docs.map(d => [d.id, d.data()])); }
+    ciz(); kisiAbone(u); anahtar = ''; haftaAbone(); };
+  API = { giris: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()), cikis: () => A.signOut(auth), geri: haftaAbone, yenile,
     takimSec: no => { const u = S.user, ad = (u.ad || 'Oyuncu').split(' ')[0].slice(0, 30), b = F.writeBatch(db);
       b.set(F.doc(db, 'takimlar/' + no), { uid: u.uid, ad }); b.set(F.doc(db, 'kullanicilar/' + u.uid), { takim: no, ad });
       b.set(F.doc(db, 'cuzdanlar/' + u.uid), { takim: no, bakiye: S.meta.ayar.baslangic, yatan: 0, sonKupon: '', kar: 0, kazanan: 0, kaybeden: 0, iflas: 0, maas: 0, maasHafta: S.meta.hafta }); return b.commit(); },
@@ -993,6 +1009,22 @@ async function canliKur() {
     cikartma: (k, tur) => F.runTransaction(db, async tx => { const cr = F.doc(db, 'cuzdanlar/' + S.user.uid), c = (await tx.get(cr)).data(), uc = S.meta.ayar.cikartma; if (!c || c.bakiye < uc) throw new Error('Kasan yetmiyor');
       const r = F.doc(F.collection(db, 'cikartmalar')); tx.set(r, { kupon: k.id, uid: S.user.uid, takim: S.ben.takim, hafta: k.hafta, tur, alici: k.uid, odendi: false, t: F.serverTimestamp() }); tx.update(cr, { bakiye: c.bakiye - uc, sonCikartma: r.id }); }),
     yorum: (kid, metin) => F.addDoc(F.collection(db, 'yorumlar'), { kupon: kid, uid: S.user.uid, takim: S.ben.takim, hafta: S.kuponlar.find(x => x.id === kid).hafta, metin, t: F.serverTimestamp() }) };
+}
+// ---------- aşağı çek, yenile ----------
+{ const P = $('#ptr'), ESIK = 70; let y0 = null, dy = 0, mesgul = false, gizli = 0;
+  const kapali = () => !$('#perde').hidden || !$('#toren').hidden;
+  const goster = (d, don) => { P.style.opacity = d > 8 ? Math.min(1, d / ESIK) : 0; P.style.transform = `translateY(${Math.min(d, ESIK + 20)}px) rotate(${d * 3}deg)`; };
+  const bitir = () => { P.classList.remove('don', 'cek'); P.style.transform = ''; P.style.opacity = 0; mesgul = false; };
+  const calis = async (sessiz) => { if (mesgul || !API?.yenile) return; mesgul = true;
+    if (!sessiz) { P.classList.remove('cek'); P.classList.add('don'); P.style.opacity = 1; P.style.transform = `translateY(${ESIK}px)`; }
+    const t0 = Date.now(); try { await Promise.race([API.yenile(), new Promise((_, r) => setTimeout(() => r(new Error('zaman aşımı')), 10000))]); }
+    catch (e) { if (!sessiz) toast('Yenilenemedi: ' + (e.code || e.message)); }
+    if (!sessiz) await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0)))); bitir(); };
+  addEventListener('touchstart', e => { y0 = !mesgul && scrollY <= 0 && e.touches.length === 1 && !kapali() ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  addEventListener('touchmove', e => { if (y0 == null) return; dy = (e.touches[0].clientY - y0) * .5; if (dy <= 0 || scrollY > 0) { dy = 0; goster(0); return; } P.classList.add('cek'); goster(dy); }, { passive: true });
+  addEventListener('touchend', () => { if (y0 == null) return; y0 = null; if (dy >= ESIK) calis(); else { P.classList.remove('cek'); goster(0); } dy = 0; }, { passive: true });
+  // uygulamaya geri dönünce sessizce tazele (telefon kilitlenip açılınca bağlantı takılmasın)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) gizli = Date.now(); else if (gizli && Date.now() - gizli > 20000) calis(true); });
 }
 ciz(); (S.mod === 'demo' ? demoKur() : canliKur()).catch(e => { S.hazir = true; ciz(); toast('Açılamadı: ' + (e.message || e)); });
 setInterval(() => { if ($('#perde').hidden && !document.hidden) ciz(); }, 60000);
