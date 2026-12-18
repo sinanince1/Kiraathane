@@ -1,0 +1,12 @@
+{
+  "lig": 36608,
+  "baslangic": 1000,
+  "maas": 200,
+  "minKupon": 10,
+  "seriIkram": 100,
+  "teselliCayi": 75,
+  "cikartma": 5,
+  "sim": 5000,
+  "model": "claude-haiku-5-5",
+  "haftaBitis": {}
+}

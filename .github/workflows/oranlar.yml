@@ -1,0 +1,37 @@
+name: Kıraathane
+on:
+  schedule:
+    - cron: '20 8 * * *'   # TR 11:20 — Yahoo günü döndükten sonra: sonuçlar, maaş, yeni oranlar
+    - cron: '15 9 * * *'   # TR 12:15 — ilki gecikir ya da takılırsa (yayınlandıysa atlar)
+  workflow_dispatch:
+    inputs:
+      yenile:
+        description: 'Bugünün oranlarını yeniden hesapla (sakatlık haberi vb.)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: { group: kasa, cancel-in-progress: false }
+jobs:
+  kasa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --silent
+      - name: Sonuçlar, maaş, oranlar
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          YENILE: ${{ inputs.yenile && '1' || '' }}
+        run: node scripts/calistir.mjs
+      - name: Çalışma kaydını sakla
+        if: always()
+        run: |
+          git config user.name "kiraathane-kasa"
+          git config user.email "actions@users.noreply.github.com"
+          git add state docs/demo.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Kasa $(date -u +%F)" && git push)

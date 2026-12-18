@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d241b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Kıraathane</title>
+<style>
+:root{--bg:#0d241b;--felt:#143629;--felt2:#1b4636;--line:#2c5c49;--ink:#f4ecd8;--dim:#a9c0b2;--gold:#e7b84b;--tea:#c8442f;--tea2:#e2603f;--paper:#f6eeda;--pink:#3a2a1c;--ok:#5fd08a;--bad:#ff7a66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain}
+body{background:radial-gradient(120% 60% at 50% -10%,#1f5a44 0,transparent 60%),repeating-linear-gradient(45deg,#0d241b 0 6px,#0e271d 6px 12px);min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{max-width:520px;margin:0 auto;padding:0 12px calc(150px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;margin:0 -12px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(#0d241b 70%,#0d241b00);display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px;flex:none;overflow:visible}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--dim);letter-spacing:0}
+.kasa{margin-left:auto;background:#0008;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kasa b{color:var(--gold)}
+.demo{background:var(--tea);color:#fff;font-size:12px;font-weight:700;text-align:center;border-radius:8px;padding:5px 8px;margin-bottom:8px}
+.gise{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);margin:2px 2px 10px}
+.gise i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
+.gise.kapali i{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.kart{background:linear-gradient(var(--felt2),var(--felt));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px #0006}
+.bulten{background:var(--paper);color:#2b2116;border:0;position:relative}
+.bulten h2{margin:0 0 4px;font-size:19px;font-family:Georgia,serif}
+.bulten p{margin:0;font-size:14px}
+.bulten .imza{margin-top:8px;font-style:italic;font-size:13px;color:#6b5a44}
+.bulten:after{content:"☕";position:absolute;right:12px;top:8px;font-size:22px;opacity:.5}
+.mac .ust{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.mac .tk{font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.mac .tk small{display:block;font-weight:500;font-size:11px;color:var(--dim)}
+.mac .tk.b{text-align:right}
+.mac .tk.ben{color:var(--gold)}
+.skor{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;background:#0006;border-radius:10px;padding:2px 10px;white-space:nowrap}
+.skor small{font-size:11px;color:var(--dim);font-weight:600}
+.yorum{font-size:13px;color:var(--dim);margin:8px 0 10px;font-style:italic}
+.cubuk{height:5px;border-radius:3px;background:var(--tea);overflow:hidden;margin:0 0 8px;display:flex}
+.cubuk i{background:var(--gold);display:block}.cubuk u{background:#8a9a90;display:block}
+.uclu{display:grid;grid-template-columns:1fr .7fr 1fr;gap:8px}
+.o{background:#0005;border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;min-height:46px;display:flex;flex-direction:column;justify-content:center;transition:transform .08s,background .15s}
+.o:active{transform:scale(.96)}
+.o small{font-size:11px;color:var(--dim);display:block}
+.o b{font-size:16px;font-variant-numeric:tabular-nums}
+.o.sec{background:var(--gold);border-color:var(--gold);color:#221a08}.o.sec small{color:#4d3d12}
+.o.yok{opacity:.35;pointer-events:none}.o.kilit{opacity:.45}
+.ac{display:block;width:100%;margin-top:10px;padding:8px;font-size:13px;color:var(--dim);border-top:1px dashed var(--line)}
+.kat{display:grid;grid-template-columns:1fr 62px 44px 62px 1fr;gap:6px;align-items:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.kat .v{font-size:13px;color:var(--dim)}.kat .v.sag{text-align:right}.kat .v.on{color:var(--ink);font-weight:700}
+.kat .ad{text-align:center;font-size:11px;font-weight:700;color:var(--gold)}
+.kat .o{min-height:36px;padding:4px;border-radius:10px}.kat .o b{font-size:14px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:14px 2px 8px}
+.cips{display:flex;flex-wrap:wrap;gap:6px}
+.cips .o{flex:1 0 72px;min-height:44px}
+.not{font-size:12px;color:var(--dim);margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0a1c15f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:130px;padding:9px 4px 8px;font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px;filter:grayscale(1) opacity(.7)}
+nav button.on{color:var(--gold)}nav button.on span{filter:none}
+#bar{position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;max-width:496px;background:var(--gold);color:#221a08;border-radius:14px;padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;box-shadow:0 8px 24px #000a}
+#perde{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.fis{width:min(520px,100%);max-height:88dvh;overflow:auto;background:var(--paper);color:#2b2116;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));font-family:ui-monospace,Menlo,Consolas,monospace}
+.fis h2{margin:0 0 2px;font-size:17px;text-align:center;letter-spacing:2px}
+.fis .cizgi{border-top:2px dashed #b9a988;margin:10px 0}
+.bacak{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13px}
+.bacak div{flex:1}.bacak small{display:block;color:#7a684d}
+.bacak b{white-space:nowrap}
+.bacak button{color:var(--tea);font-weight:800;padding:0 4px;font-size:16px}
+.satir{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.tutar{display:flex;gap:6px;margin:8px 0}
+.tutar input{flex:1;min-width:0;font:700 18px ui-monospace,monospace;padding:8px 10px;border:2px solid #b9a988;border-radius:10px;background:#fffaf0;color:#2b2116}
+.tutar button{border:2px solid #b9a988;border-radius:10px;padding:0 9px;font-weight:700;font-size:13px}
+.bas{display:block;width:100%;background:var(--tea);color:#fff;border-radius:12px;padding:13px;font:800 16px system-ui,sans-serif;margin-top:10px}
+.bas:disabled{opacity:.45}
+.ikincil{display:block;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:700;margin-top:8px}
+.kupon{background:var(--paper);color:#2b2116;border-radius:12px;padding:12px;margin-bottom:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;position:relative;box-shadow:0 4px 12px #0006}
+.kupon .bas-l{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;font-family:system-ui,sans-serif}
+.kupon .l{display:flex;gap:6px;padding:2px 0}.kupon .l span{flex:1}
+.kupon .alt{display:flex;justify-content:space-between;border-top:1px dashed #b9a988;margin-top:6px;padding-top:6px;font-weight:700}
+.damga{position:absolute;right:70px;top:24px;background:#f6eedacc;transform:rotate(-12deg);border:3px solid;border-radius:8px;padding:1px 8px;font:800 14px system-ui;opacity:.8;letter-spacing:1px}
+.damga.kazandi{color:#1c8a4a}.damga.kaybetti{color:var(--tea)}.damga.iade{color:#7a684d}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--dim);font-weight:600;text-align:right;padding:4px 6px}th:nth-child(2){text-align:left}
+td{padding:8px 6px;text-align:right;border-top:1px solid var(--line);font-size:14px}td:nth-child(2){text-align:left;font-weight:700}td:first-child{color:var(--dim);width:22px}
+td small{display:block;font-weight:500;font-size:11px;color:var(--dim)}
+tr.ben td:nth-child(2){color:var(--gold)}td:nth-child(n+3){white-space:nowrap}
+.art{color:var(--ok);font-weight:700}.eks{color:var(--bad);font-weight:700}
+.takimsec{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.takimsec button{border:1px solid var(--line);border-radius:12px;padding:11px 8px;font-weight:700;font-size:13px;background:#0004}
+.takimsec button:disabled{opacity:.35;text-decoration:line-through}
+.bos{text-align:center;color:var(--dim);padding:28px 10px;font-size:14px}
+ul.kural{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--dim)}ul.kural li{margin:5px 0}ul.kural b{color:var(--ink)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#111d;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:600;font-size:14px;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.imzam{text-align:center;color:#5d7a6b;font-size:11px;margin-top:22px}
+.kasa{display:flex;align-items:center;gap:8px}.kasa .av{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#221a08;font-size:11px;font-weight:800;display:grid;place-items:center;margin-right:-6px}
+.kapi{text-align:center;padding:26px 6px}.kapi svg{width:84px;height:84px}.kapi h1{margin:8px 0 4px;font-size:30px}.kapi p{color:var(--dim);margin:0 auto 18px;max-width:320px}
+.ozelk h4{margin:12px 0 2px;font-size:15px}.ozelk h4:first-of-type{margin-top:6px}.ozelk .not{margin:0 0 6px}
+.kupon[data-detay]{cursor:pointer}
+.laf{display:flex;gap:10px;align-items:center;margin-top:8px;font:600 13px system-ui,sans-serif;color:#6b5a44;flex-wrap:wrap}
+.laf span{background:#0000000d;border-radius:999px;padding:2px 8px}.laf .bos-laf{background:none;padding:0;font-weight:500;opacity:.7}
+.zaman{font:500 11px system-ui,sans-serif;color:#7a684d}
+.emojiler{display:flex;gap:6px;margin:10px 0}.emojiler button{flex:1;border:2px solid #b9a988;border-radius:12px;padding:6px 0;font-size:20px;line-height:1.1;font-family:system-ui}
+.emojiler button small{display:block;font-size:11px;font-weight:700;color:#6b5a44;min-height:14px}.emojiler button.ben{background:var(--gold);border-color:#a8801f}
+.kimler{font:500 12px system-ui,sans-serif;color:#6b5a44;margin-bottom:6px}
+.yorum-l{font-family:system-ui,sans-serif;font-size:14px;padding:7px 0;border-top:1px dashed #cdbf9f}.yorum-l b{display:block;font-size:12px;color:#8a3a22}.yorum-l small{color:#9a8a6c;font-weight:500;margin-left:6px}
+.yaz{display:flex;gap:6px;margin-top:10px}.yaz input{flex:1;min-width:0;font:15px system-ui,sans-serif;padding:10px;border:2px solid #b9a988;border-radius:10px;background:#fffaf0;color:#2b2116}.yaz button{background:var(--tea);color:#fff;border-radius:10px;padding:0 14px;font:700 14px system-ui}
+.serit{background:var(--paper);color:#2b2116;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.serit b{font-family:Georgia,serif;font-size:15px}
+.ayar{display:flex;justify-content:space-between;align-items:center;padding:6px 0}.ayar button{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:700}
+code.kanal{display:block;background:#0006;border-radius:8px;padding:8px;margin-top:6px;font-size:13px;overflow-wrap:anywhere;user-select:all}
+@keyframes yazdir{0%{clip-path:inset(0 0 100% 0);transform:translateY(-18px)}100%{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes vur{0%{transform:rotate(-12deg) scale(4);opacity:0}55%{transform:rotate(-12deg) scale(.85);opacity:1}75%{transform:rotate(-12deg) scale(1.12)}100%{transform:rotate(-12deg) scale(1);opacity:.8}}
+@keyframes sars{0%,100%{transform:none}20%{transform:translate(-3px,1px) rotate(-.6deg)}40%{transform:translate(3px,-1px) rotate(.6deg)}60%{transform:translate(-2px,0)}80%{transform:translate(2px,0)}}
+@keyframes burus{0%{transform:none;border-radius:12px}25%{transform:scale(.92,.86) rotate(-3deg) skew(4deg);border-radius:30% 18% 34% 22%}50%{transform:scale(.5,.45) rotate(14deg) skew(-8deg);border-radius:46% 38% 52% 40%;filter:brightness(.9)}68%{transform:scale(.3) rotate(40deg) translateY(-30px);border-radius:50%;filter:brightness(.8)}100%{transform:scale(.22) rotate(200deg) translateY(170vh);border-radius:50%;opacity:.9;filter:brightness(.7)}}
+.kupon.yeni{animation:yazdir 1s steps(11) both,titre .09s linear 11}
+@keyframes titre{0%,100%{margin-left:0}50%{margin-left:1.5px}}
+.yazici{height:16px;margin:0 6px -6px;border-radius:8px 8px 3px 3px;background:linear-gradient(#2a3a33,#0b1511);box-shadow:inset 0 -5px 0 #000,0 2px 6px #0008;position:relative;z-index:2;animation:yzc 1.6s both}
+@keyframes yzc{0%{opacity:0;transform:translateY(-8px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+.kupon.d-kaybetti{filter:saturate(.75)}.kupon.d-kaybetti .l b{text-decoration:none}
+.kupon.isik{box-shadow:0 0 0 3px var(--gold),0 0 36px #e7b84baa;transition:box-shadow .3s}
+.kupon.sars{animation:sars .45s}
+.kupon.sol{filter:grayscale(.8) brightness(.95);transition:filter .5s}
+.damga.vur{animation:vur .5s cubic-bezier(.2,1.4,.4,1) both}
+.damga.vur::after{content:"";position:absolute;inset:-6px;border:3px solid currentColor;border-radius:12px;animation:halka .65s ease-out both}
+@keyframes halka{from{transform:scale(.8);opacity:.9}to{transform:scale(2);opacity:0}}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.p{position:fixed;transform:translate(-50%,-50%);will-change:transform;line-height:1}
+.p .kapak{transform-box:fill-box;transform-origin:100% 100%;transition:transform .25s}.p.acik .kapak{transform:rotate(40deg) translate(4px,-8px)}
+.zar{display:grid;place-items:center;width:42px;height:42px;font-size:54px;line-height:.8;color:#2b2116;background:#fffaf0;border-radius:9px;box-shadow:0 5px 12px #0008;overflow:hidden}
+.nokta{display:block;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+#ana.gir>*{animation:gir .34s cubic-bezier(.2,.8,.3,1) both}#ana.gir>*:nth-child(2){animation-delay:.04s}#ana.gir>*:nth-child(3){animation-delay:.08s}#ana.gir>*:nth-child(4){animation-delay:.12s}#ana.gir>*:nth-child(5){animation-delay:.16s}#ana.gir>*:nth-child(n+6){animation-delay:.2s}
+@keyframes gir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fis.cik{animation:cik .32s cubic-bezier(.2,.9,.3,1) both}@keyframes cik{from{transform:translateY(60%);opacity:.4}to{transform:none;opacity:1}}
+#perde{animation:kar .25s both}@keyframes kar{from{background:#0000}to{background:#000a}}
+.o.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.86)}to{transform:scale(1)}}
+.gise i{animation:nabiz 1.8s ease-in-out infinite}@keyframes nabiz{50%{box-shadow:0 0 2px var(--ok);opacity:.6}}.gise.kapali i{animation:none}
+#toast.on{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+.buhar{fill:none;stroke:#f6eeda;stroke-width:1.2;stroke-linecap:round;opacity:0;animation:buhar 3.2s ease-in-out infinite}.buhar.b2{animation-delay:1.3s}
+@keyframes buhar{0%{opacity:0;transform:translateY(3px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-5px)}}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.kat2{display:grid;grid-template-columns:1fr 60px 1fr;gap:6px;align-items:center;margin-top:7px;font-variant-numeric:tabular-nums}.kat2 .v{font-size:14px;color:var(--dim)}.kat2 .v.sag{text-align:right}.kat2 .v.on{color:var(--ink);font-weight:700}.kat2 .ad{text-align:center;font-size:11px;font-weight:700;color:var(--gold)}
+.o em{display:block;font-style:normal;font-size:10.5px;color:var(--gold);opacity:.9}.o.sec em{color:#4d3d12}
+.cips .o.oz{flex:1 0 46%;min-height:62px}.cips .o.oz small{font-size:12.5px;font-weight:700;color:var(--ink)}.cips .o.oz.sec small{color:#221a08}
+.kupon .l small{display:block;color:#7a684d;font-size:12px}.kupon .l span b{font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mac.benim{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 18px #0006}
+.ozelk{background:linear-gradient(#3b2f17,#2a2212);border:2px dashed var(--gold)}
+.skb{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:8px}.skb .o{min-height:40px;padding:5px}.skb .o b{font-size:15px}
+.lm{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:start;padding:8px 0;border-top:1px dashed #cdbf9f;font-family:system-ui,sans-serif}
+.lm .t{font-weight:600;font-size:13.5px;line-height:1.2;color:#6b5a44;overflow-wrap:anywhere}.lm .t.b{text-align:right}.lm .t.sec{color:#2b2116;font-weight:800}
+.lm .tik,.lo .tik{display:block;font-size:12.5px;font-weight:800;color:#1c8a4a;margin-top:2px}.lm i,.lo i{font-style:normal;font-weight:600;color:#7a684d;font-family:ui-monospace,monospace;font-size:12px}
+.lm .as{text-align:center;min-width:74px}.lm .as em{display:block;font-style:normal;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:#7a684d}.lm .as b{display:inline-block;font:800 17px ui-monospace,monospace;background:#2b2116;color:var(--paper);border-radius:7px;padding:1px 8px}
+.lo{padding:8px 0;border-top:1px dashed #cdbf9f;font-family:system-ui,sans-serif;text-align:center}.lo small{display:block;font-size:11.5px;color:#7a684d}.lo b{font-size:14px}
+.ortak-e{font:600 12px system-ui,sans-serif;color:#8a3a22;margin-bottom:2px}
+.ortaklar{font:600 12.5px system-ui,sans-serif;color:#1c6a3f;background:#1c8a4a1a;border-radius:8px;padding:5px 8px;margin-top:8px}
+.yaz.ortak{margin-bottom:4px}.yaz.ortak input{max-width:110px;font-weight:700}.yaz.ortak button{flex:1;background:#1c8a4a}
+.o.oz em{font-size:10.5px;line-height:1.25}
+.lg{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-5px;margin-right:6px;flex:none;display:inline-grid;place-items:center;background:#0004}
+.lg.rz{font:800 9.5px system-ui,sans-serif;color:#fff;letter-spacing:.2px;text-shadow:0 1px 1px #0006}
+.mac .tk .lg{width:30px;height:30px;display:block;margin:0 0 4px}.mac .tk.b .lg{margin-left:auto}.mac .tk .lg.rz{display:grid;font-size:12px}
+.lm .t .lg{width:20px;height:20px;margin-right:5px}.lm .t.b .lg{margin:0 0 0 5px;float:right}.lm .t:not(.sec) .lg{opacity:.55;filter:grayscale(.5)}
+.kasa .lg{width:28px;height:28px;margin:0 -6px 0 0;border:2px solid var(--gold)}.kasa .lg.rz{font-size:11px}
+.takimsec .lg{width:24px;height:24px}.cips .o.oz .lg{width:18px;height:18px;margin-right:4px;vertical-align:-4px}td .lg{width:20px;height:20px}
+.lm .as b.iyi{background:#1c8a4a;color:#fff;box-shadow:0 0 0 2px #1c8a4a33}.lm .as b.kotu{background:var(--tea);color:#fff;box-shadow:0 0 0 2px #c8442f33}
+.lo small.iyi{color:#1c8a4a;font-weight:700}.lo small.kotu{color:var(--tea);font-weight:700}
+.kupon.y-iyi{border-left:6px solid #1c8a4a}.kupon.y-kotu{border-left:6px solid var(--tea)}
+.laf .ck{padding:2px 6px;display:inline-flex;align-items:center;gap:3px}.laf .ck svg{width:20px;height:20px}
+.cik-b{font:700 12.5px system-ui,sans-serif;color:#6b5a44;margin-top:6px}.cik-b small{font-weight:500;color:#9a8a6c;margin-left:4px}
+.ciklar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0 10px}.ciklar button{border:2px solid #b9a988;border-radius:12px;padding:5px 1px 3px;background:#fffaf0}.ciklar button:active{transform:scale(.92)}
+.ciklar svg{width:34px;height:34px;display:block;margin:0 auto}.ciklar small{display:block;font:600 8.5px system-ui,sans-serif;color:#6b5a44;line-height:1.1;margin-top:2px;min-height:19px}
+.serit{position:relative}.toren-d{float:right;border:1px solid #b9a988;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:8px}
+#toren{position:fixed;inset:0;z-index:50;background:radial-gradient(90% 60% at 50% 38%,#2a6a52 0,#0b1d16 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;animation:kar2 .35s both}
+@keyframes kar2{from{opacity:0}to{opacity:1}}
+.t-ic{position:relative;animation:tgir .5s cubic-bezier(.2,1.2,.3,1) both;max-width:340px}@keyframes tgir{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
+.t-ust{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px}
+.t-logo .lg{width:124px;height:124px;margin:0;border:4px solid var(--gold);box-shadow:0 0 50px #e7b84b66;font-size:44px!important;display:inline-grid;animation:tlogo .7s .1s cubic-bezier(.2,1.5,.4,1) both}@keyframes tlogo{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.t-ikon{font-size:92px;line-height:1.2}
+#toren h1{font:800 31px Georgia,serif;margin:16px 0 6px}#toren p{color:var(--dim);font-size:16px;margin:0}
+.t-damga{position:absolute;right:-8px;top:118px;font-size:20px;background:#f6eedaee;animation-delay:.35s!important;padding:3px 12px}
+.t-kapat{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));color:var(--dim);font-size:14px;padding:8px}
+.t-alt{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:0;right:0;color:var(--dim);font-size:12.5px}.t-alt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff3;margin:0 3px 10px}.t-alt i.on{background:var(--gold)}.t-alt span{display:block}
+/*Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:Man;font-weight:200 800;src:url(font/f1.woff2);font-display:swap;}
+@font-face{font-family:Man;font-weight:200 800;src:url(font/f2.woff2);font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF;}
+/*Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces) Fraunces-Italic[SOFT,WONK,opsz,wght].ttf: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:Fra;font-weight:100 900;src:url(font/f3.woff2);font-display:swap;}
+@font-face{font-family:Fra;font-weight:100 900;src:url(font/f4.woff2);font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF;}
+/*Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ThinItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLight.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Light.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-LightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Regular.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Italic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Medium.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-MediumItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Bold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-BoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:Plex;font-weight:400;src:url(font/f5.woff2);font-display:swap;}
+@font-face{font-family:Plex;font-weight:400;src:url(font/f6.woff2);font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF;}
+@font-face{font-family:Plex;font-weight:700;src:url(font/f7.woff2);font-display:swap;}
+@font-face{font-family:Plex;font-weight:700;src:url(font/f8.woff2);font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF;}
+:root{--bg:#0a211a;--felt:#14392e;--felt2:#1a4638;--line:#366052;--gold:#f2c45e;--ink:#faf6eb;--paper:#f8f0dc;--dim:#bdd2c7;--tea:#ba4029;--ok:#61d69b;--bad:#ff9184}
+html,body,.bas,.lm,.lo,.kupon .bas-l,.laf,.zaman,.damga,.yaz,.yaz input,.yaz button{font-family:Man,system-ui,sans-serif}
+body{background:radial-gradient(ellipse 95% 75% at 45% 0%,#21614988,transparent),repeating-linear-gradient(45deg,#ffffff02 0 1px,transparent 1px 4px),var(--bg);background-attachment:fixed}
+button,summary{touch-action:manipulation}button:active{transform:scale(.98)}svg{vertical-align:middle;flex:none}
+:focus-visible{outline:3px solid #e59042;outline-offset:2px}
+header{background:#0b261efa;border-bottom:1px solid #ffffff13;margin-bottom:10px}
+.logo,.kapi h1,.heading,.serit b{font-family:Fra,Georgia,serif;letter-spacing:-.5px}
+.logo{font-size:22px;line-height:1.2}.logo small,.heading small{font:600 12px Man,sans-serif;letter-spacing:0;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kasa{background:#071e17;color:var(--gold);min-height:44px}.kasa svg,.alt svg,#olasi svg{vertical-align:-3px}
+.entry #app{padding-bottom:30px}.imzam{color:#96b3a5;font-size:12px}
+.welcome{min-height:90svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.crest{width:148px;height:148px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#285849,#11372b);border:1px solid #e7b84baa;outline:1px dashed #e7b84b77;outline-offset:6px;position:relative;box-shadow:0 15px 50px #0004;margin-bottom:18px}
+.crest svg{margin-top:19px;width:95px;height:95px}.crest i{position:absolute;top:0;color:#fff8;font-size:28px;transform:rotate(-90deg);animation:steam 3s ease-in-out infinite}
+@keyframes steam{50%{translate:0 -8px;opacity:.25}}
+.welcome h1{font-size:clamp(39px,12vw,56px);letter-spacing:-2px}.eyebrow{font-weight:800;letter-spacing:3px;font-size:11px;color:var(--gold)}
+.welcome h2{font:650 20px Fra,serif;margin:34px 0 10px}.welcome .info{font-size:12px;line-height:1.65;margin:20px auto 0}
+.welcome .bas,.confirm .bas{background:var(--gold);color:#2e210a;min-height:52px;box-shadow:0 4px 0 #a2762f}.choose p{margin-bottom:10px;font-size:13px}
+.takimsec button{position:relative;background:var(--felt);display:grid;justify-items:center;align-content:center;gap:7px;min-height:106px;font-size:14px}
+.takimsec .lg{width:46px;height:46px;margin:0}.takimsec [aria-pressed=true]{border-color:var(--gold);background:#504926;color:var(--gold)}.takimsec [aria-pressed=true]:after{position:absolute;right:10px;top:6px;content:'✓'}
+.confirm{position:sticky;bottom:0;padding:4px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%);z-index:4}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.news,.special{margin-bottom:12px;border-radius:13px;font-size:13px}
+.news{background:var(--paper);color:#352d1f;padding:0 12px}
+.news summary,.special summary{display:flex;gap:10px;align-items:center;min-height:46px;padding:9px 0}
+.news summary span{min-width:0;flex:1}.news b{font:700 16px Fra,serif}.news small{display:block;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.news[open] small{display:none}.news p{margin:0 0 6px;font-size:14px}.news i{display:block;padding-bottom:12px}.news svg:first-child{color:var(--tea)}
+.special{background:#f2c45e0d;border:1px solid #f2c45e55;color:var(--gold);font-weight:700}.special summary{padding:8px 13px;justify-content:space-between}.special .kart{margin:0;border:0;color:var(--ink);font-weight:500}
+details[open]>summary>svg:last-child,.ac[aria-expanded=true] svg{transform:rotate(180deg)}
+.gise{font-weight:600}.kart{padding:13px;box-shadow:0 5px 12px #0002}.mac{padding:13px 12px 0}.mac.benim{box-shadow:none;border-color:#dcaf55aa}
+.mine{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1.6px;text-align:center;margin-bottom:6px}
+.mac .tk,.mac .tk.b{text-align:center;font-weight:800;text-wrap:balance}.mac .tk .lg,.mac .tk.b .lg{width:40px;height:40px;margin:0 auto 6px;box-shadow:0 0 0 2px #fff2}
+.mac .tk small{margin:4px 0 0;font-size:12px}.skor{font-size:26px;background:#09251e;padding:3px 9px;box-shadow:0 1px 1px #fff2}.skor small{font-size:15px}
+.cubuk{margin:12px 0 10px;background:#7ed2bb;height:4px;gap:2px}.uclu{grid-template-columns:1fr .81fr 1fr;gap:6px}
+.o{align-items:center;padding:6px 2px;background:#0a2b22;border-color:#487868}.o small{font-size:12px;font-weight:600}.o b{font-size:18px}.o.kilit,.o.yok{opacity:1;background:#ffffff03;border-color:#ffffff14;color:#bed3c8}.o.kilit b{font-size:15px}.o.kilit svg{vertical-align:-1px}
+.ac{border:0;margin:0;min-height:44px;font-weight:700}.ac svg{margin-left:4px}.skb{grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px}.skb .o{min-height:52px}.mac>.not:last-child,.mac .kat2:last-child{padding-bottom:14px}
+nav{background:#0c261ff7}nav button{font-size:12px;min-height:68px;font-weight:650;padding:7px 0 8px;flex:1 1 0;white-space:nowrap}nav button span{display:grid;place-items:center;width:54px;height:32px;border-radius:22px;filter:none;position:relative}nav button.on span{background:#f2c45e21}nav sup{position:absolute;right:0;top:0;border-radius:12px;background:var(--gold);color:var(--bg);font:bold 11px Man;padding:1px 4px}
+#bar{bottom:calc(76px + env(safe-area-inset-bottom));min-height:48px;align-items:center}#bar svg{vertical-align:-4px}
+.heading{font-size:27px;font-weight:700;display:flex;align-items:center;justify-content:space-between;margin:14px 2px}.heading small{color:var(--dim)}
+.stats,.filters,.pod{display:flex;text-align:center}.stats{background:var(--felt);border:1px solid var(--line);padding:14px 0;border-radius:15px;color:var(--dim);font-size:12px}.stats div,.filters button{flex:1}.stats strong{color:var(--ink);display:block;font-size:19px}.stats div:last-child strong{color:var(--gold)}
+.filters{margin:10px 0;gap:3px}.filters button{min-height:44px;border-radius:11px;font-weight:700;font-size:13px;color:var(--dim)}.filters [aria-pressed=true]{color:var(--gold);background:#f2c45e1a}
+.kupon,.fis,.tutar input,.lm i{font-family:Plex,monospace}.kupon{padding:14px 12px 16px;margin-bottom:15px;box-shadow:0 5px 8px #0003}
+.kupon:after{content:'';position:absolute;bottom:-4px;left:10px;right:10px;height:6px;background:radial-gradient(circle at 50% 0,var(--paper) 5px,transparent 5.5px) 0 0/12px 6px repeat-x}
+.kupon .bas-l{align-items:center;gap:5px;font-size:14px;margin-bottom:10px;overflow-wrap:anywhere}.bas-l .lg{width:28px;height:28px;vertical-align:middle}.zaman{font-size:12px;color:#66563f}.kind{flex:none}.damga{position:static;flex:none;transform:rotate(-7deg);opacity:1;padding:2px 5px;font-size:13px;border-width:2px}.damga+.kind{display:none}.lm{padding:12px 0}.lm .as em{font-size:10.5px}.lm .t{font-size:14px}.alt{flex-wrap:wrap;gap:6px}.alt svg,.payout svg{color:#965b0e}
+.snippet{font:500 13px Man,sans-serif;margin:10px 0 4px;background:#402c100b;padding:9px;border-radius:8px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.snippet b{color:#983a26;margin-right:4px}
+.laf{gap:6px}.laf span{padding:6px 8px}.when{margin-left:auto;font-size:12px}.fis:before{content:'';display:block;width:42px;border-radius:6px;height:4px;background:#baa989;margin:0 auto 16px}.fis{padding-top:10px;overscroll-behavior:contain}.fis .bacak button{min-width:42px;min-height:44px;font-size:21px}.payout{font-weight:700;color:#135e40}.payout b{font-size:22px}.tutar button{min-height:44px}.tutar [aria-pressed=true]{background:#184334;color:white;border-color:#184334}.stickers summary{list-style:disclosure-closed;padding:12px 0}.stickers[open] summary{list-style:disclosure-open}
+.pod{align-items:stretch;gap:6px;margin:30px 0 10px}.rank{flex:1;min-width:0;background:linear-gradient(#275345,#16392e);border-radius:14px;padding:12px 3px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #ffffff1f}.rank .lg{width:44px;height:44px;margin:0}.rank strong{background:#c1d1cf;color:#18241c;margin-top:-13px;z-index:1;border-radius:50%;width:21px;font-size:14px}.rank b{font-size:12px;overflow-wrap:anywhere}.rank span{margin-top:auto;font-size:17px;font-weight:800}.r1{order:-1}.r0{margin-top:-16px;border-color:var(--gold);color:var(--gold);background:linear-gradient(#544e28,#19392b)}.r0 strong{background:var(--gold)}.r0 .lg{width:60px;height:60px}.r2 strong{background:#efac82}
+.me{text-align:center;color:var(--gold);font-size:13px;font-weight:700;margin:14px 0}.league{padding:10px;overflow:auto}tr.ben{background:#f2c45e12}td,th{padding:10px 4px}td:nth-child(2){overflow-wrap:anywhere}td small,th{font-size:12px}.serit{line-height:1.65}.toren-d{min-height:38px}
+@media(max-width:375px){.mac .tk{font-size:14px}.o small{font-size:11.5px}.kupon{padding-inline:9px}.tutar button{padding:0 6px}.lm .t{font-size:13px}td{font-size:13px;padding:8px 3px}.fis{padding-inline:12px}nav button{font-size:11px}.skor{font-size:23px}.mac .ust{gap:4px}}
+.crest i{transform:none;top:8px}.crest i svg{width:36px;height:29px;margin:0}.serit>b{line-height:38px}.awards{clear:both;margin-top:8px}.awards>div{display:flex;align-items:center;gap:5px;padding:7px 0;border-top:1px dashed #caba99;font-weight:700;line-height:1.35}.awards small{display:block;font-weight:500;color:#735e3b;font-size:12px}.awards strong{margin-left:auto;font:700 14px Plex}.awards .lg{width:32px;height:32px}.fis .bacak{align-items:center}body:has(#perde:not([hidden])){overflow:hidden}
+@media(max-width:340px){.tutar{gap:3px}.tutar button{padding-inline:4px}.uclu{gap:3px}.uclu small{font-size:10.8px}.ciklar{grid-template-columns:repeat(3,1fr)}.emojiler{gap:2px}.kupon .bas-l{font-size:13px}.heading small{font-size:11px}.kupon .alt{font-size:12px}.logo{font-size:19px}.logo small{max-width:39vw}.kasa{padding-left:6px}.mine{margin-bottom:10px}}
+ 
+.news i{color:#72502b;font:italic 13px Georgia,serif;line-height:1.35}.news p{line-height:1.48}
+.special{background:linear-gradient(150deg,#43243a,#231727 48%,#312034) padding-box,linear-gradient(135deg,#a86e36,#ffe399 17%,#b17c3e 42%,#ffe59b 72%,#986530) border-box;border:2px solid transparent;box-shadow:inset 0 0 0 4px #2b1726,inset 0 0 0 5px #e8bd6760,0 5px 20px #080f0a55;border-radius:18px;padding:6px}
+.special summary{padding:10px;gap:10px}.medal{flex:none;display:grid;place-items:center;width:40px;height:40px;background:#ffda80;color:#472535;box-shadow:0 0 0 2px #45253b,0 0 0 3px #bd9255;border-radius:50%}
+.question{flex:1;font:700 18px/1.2 Fra,serif;color:#fff2d6}.question small{display:block;color:#ffcf73;font:800 10.5px Man,sans-serif;letter-spacing:1.7px;margin-bottom:5px}
+.special .kart{background:none;box-shadow:none;padding:0 9px 10px}.special .not{padding:8px 0 10px;margin:0;border-top:1px dashed #d8b47073;color:#e8d9df;font-size:12px}.special .not b{display:block;font-size:13px;color:#ffdfa1;margin-bottom:3px}
+.special .o.oz{background:#ffffff09;border-color:#d9adae55;padding:8px 2px}.special .o.oz em{color:#ead9df;font-size:11.5px}.special .o.oz b{color:#ffd783}.special .o.oz.sec{background:var(--gold);border-color:#fff0b8}.special .o.oz.sec *{color:#321d25}.special .o.oz.kilit{border-style:dashed}.special .o.oz.kilit b{color:#c9b6c5}
+.lm{align-items:center;padding:9px 0 6px;gap:4px}.lm .t{padding:6px 4px;border-radius:7px;text-align:center}.lm .t.b{text-align:center}.lm .t .lg,.lm .t.b .lg{display:block;margin:0 auto 4px;float:none;width:23px;height:23px}.lm .t .lg.rz{display:grid}.lm .t.sec{background:#ffdf8a;box-shadow:inset 0 0 0 1px #dfa73e;color:#38260d}.lm .t:not(.sec){color:#756444}
+.pickline{display:flex;align-items:center;gap:7px;font:700 13px/1.35 Man,sans-serif;background:#143c30;color:#fff8e8;border-radius:8px;padding:7px 8px;margin-bottom:10px}.pickline span{font-size:11px;font-weight:800;color:#ffe09a;border-right:1px solid #ffffff55;padding-right:7px}.pickline b{flex:1;overflow-wrap:anywhere}.pickline strong{font:700 13px Plex,monospace;color:#ffda83}
+.ciklar{grid-template-columns:repeat(3,1fr);gap:6px}.ciklar button{border-width:1px;padding:6px 2px}.ciklar small{font:750 11.5px/1.2 Man,sans-serif;min-height:0;color:#403420}.stickers summary{margin-left:16px;font:800 13px Man,sans-serif}.cik-b small{display:block;font-size:12px;color:#735c3a;margin:2px 0 0}
+.ciklar button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:7px 2px;gap:4px;background:linear-gradient(#fffefa,#fff6e6);box-shadow:0 2px 0 #ccba94}.ciklar svg{width:42px;height:42px}.ciklar small{font:800 12px/1.18 Man,sans-serif;max-width:100%;text-wrap:balance}.laf .ck svg{width:24px;height:24px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><svg viewBox="0 0 32 32"><path d="M9 4h14l-1.5 9c2.5 2 2.5 9 0 12l-.5 3H11l-.5-3c-2.5-3-2.5-10 0-12z" fill="#f6eeda22" stroke="#f6eeda" stroke-width="1.6"/><path d="M11.4 14.5c1.5 1 7.7 1 9.2 0 1.4 2.6 1.3 7.5-.3 10.2l-.3 1.6h-8l-.3-1.6c-1.6-2.7-1.7-7.6-.3-10.2z" fill="#c8442f"/><ellipse cx="16" cy="29.4" rx="9" ry="1.6" fill="#e7b84b"/><path class="buhar" d="M13 3c-1.5-1.2 1.5-1.8 0-3"/><path class="buhar b2" d="M19 3c-1.5-1.2 1.5-1.8 0-3"/></svg><div>Kıraathane<small id="alt">Lig kuponları</small></div></div>
+    <button class="kasa" id="kasa" data-tab="ben" hidden aria-label="Profil"></button>
+  </header>
+  <main id="ana"><div class="bos">Çaylar demleniyor…</div></main>
+  <div class="imzam">Sanal jeton, gerçek para yok. · Sinan İnce 2026</div>
+</div>
+<button id="bar" hidden></button>
+<nav id="nav"></nav>
+<div id="perde" hidden></div>
+<div id="toren" hidden></div>
+<div id="fx"></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import CFG from './firebase-config.js';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KAT = ['fg', 'ft', 'tpm', 'pts', 'reb', 'ast', 'st', 'blk', 'to'], KAT_AD = { fg: 'FG%', ft: 'FT%', tpm: '3PTM', pts: 'PTS', reb: 'REB', ast: 'AST', st: 'ST', blk: 'BLK', to: 'TO' };
+const EMOJI = ['🤡', '🔥', '🧿', '😂', '💀', '👏'];
+const S = { mod: CFG ? 'canli' : 'demo', hazir: false, user: null, ben: null, meta: null, maclar: [], cuzdanlar: {}, kuponlar: [], tepkiler: [], yorumlar: [], cikartmalar: [], toren: null, takimlar: {}, ntfy: '', slip: [], tab: 'bulten', acik: {}, tutar: 50, mesgul: false, detay: null, yeni: null, geri: 2, sonSec: null, perdeYeni: false };
+let API = null;
+const jt = n => Math.round(n).toLocaleString('tr-TR'), o2 = o => o.toFixed(2);
+const toast = (m, ms = 2600) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); };
+const mac = id => S.maclar.find(m => m.id === id);
+const giseAcik = () => S.meta && (S.mod === 'demo' || Date.now() < S.meta.kapanis);
+const cuzdan = () => S.user ? S.cuzdanlar[S.user.uid] : null;
+const takimAd = no => S.meta?.takimlar?.[no]?.ad || 'Takım ' + no;
+const depo = { al: (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } }, yaz: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const zaman = t => t ? new Date(t).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+// ---------- sesler (ElevenLabs kayıtları; dosya yoksa sessiz geçer) ----------
+const SES = { acik: depo.al('kiraathane-ses', true), d: {} };
+for (const k of ['cay', 'zar']) { const a = new Audio(); a.preload = 'auto'; a.src = (window.SES_VERI && window.SES_VERI[k]) || `ses/${k}.mp3`; SES.d[k] = a; }
+const cal = k => { if (!SES.acik) return; try { const a = SES.d[k]; a.currentTime = 0; a.play().catch(() => {}); } catch {} };
+
+// ---------- seçenek etiketleri ----------
+const skAd = n => `${n}-${9 - n}`, skorKova = w => Math.min(9, Math.max(5, w));
+const LOGOLU = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14]), basHarf = no => takimAd(no).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const logo = no => LOGOLU.has(+no) ? `<img class="lg" src="${(window.LOGO_VERI && window.LOGO_VERI[no]) || 'logo/' + no + '.png'}" alt="">` : `<span class="lg rz" style="background:hsl(${(no * 47) % 360} 42% 36%)">${esc(basHarf(no))}</span>`;
+// tahmin şu an tutuyor mu? 1 tutuyor, -1 yatıyor, 0 belli değil
+function gidisat(m, s) { if (!m) return 0; const [tip, x, n] = s.split('_');
+  if (m.ozel) { const v = m.simdi?.[s], hep = Object.values(m.simdi || {}); if (v == null || !hep.some(q => q > 0)) return 0; return (m.yon === 'min' ? v <= Math.min(...hep) : v >= Math.max(...hep)) ? 1 : -1; }
+  const sk = m.durum === 'bitti' ? m.sonuc.skor : m.skor; if (!sk || sk[0] + sk[1] + (sk[2] || 0) === 0) return 0; const [w, l] = sk;
+  return (tip === 'ms' ? (x === '1' ? w > l : x === '2' ? l > w : w === l) : (x === '1' ? w > l && skorKova(w) === +n : l > w && skorKova(l) === +n)) ? 1 : -1; }
+// ücretli çıkartmalar (özgün çizimler)
+const CIK = {
+patates: ['Patates',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="#cd833c" d="M5 26Q7 5 24 6Q39 4 42 23C48 43 29 45 16 41Q2 38 5 26Z"/><path fill="#f2b95a" stroke="none" d="M8 24Q9 8 25 8Q39 8 39 25Q36 39 16 36Q6 35 8 24"/><path stroke="#a35d31" d="M16 14l2-1m12 2 2 1M11 32l1 1m20 3 2-2"/><path d="M13 21l6 1m8 0 6-1M21 31q3-3 6 0"/><circle cx="17" cy="24" r="1.5"/><circle cx="29" cy="24" r="1.5"/></svg>`],
+cop: ['ÇÖÖP',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="#48b491" d="M9 16h30l-3 27H12z"/><path stroke="#176557" d="M16 26l1 12m14-12-1 12M24 26v12"/><path fill="#f9eee2" d="M13 20l-2-9 9-6 7 7 5-3 5 11Z"/><path fill="#66d3aa" d="M6 17h36v5H6z"/><g transform="rotate(-24 10 13)"><path fill="#31876b" d="M18 10V6h10v4"/><rect x="5" y="10" width="36" height="5" rx="2" fill="#71deb5"/></g><path stroke="#d23b29" d="M38 4l-1 6m7-1-3 3"/></svg>`],
+el: ['Elin mi çarptı?',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="#ff725c" d="M3 16l8-3-3-8 9 4 4-7 4 9 9-3-4 10 6 4-11 2-5 8-6-9-10 3 5-7Z"/><path fill="#ffd18b" d="M26 42L11 31q-3-5 3-6l7 3-6-13q0-6 5-4l7 12q2-6 7-2 5-3 7 3l3 9-6 10Z"/><path d="M28 22l2 5m5-6 2 5"/><path fill="#68b4ed" d="M23 42l18-8 3 7-7 5H25Z"/></svg>`],
+ins: ['İnş cnm yha',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="26" r="19" fill="#ffb7cd"/><path d="M10 23q4 5 9 0m7 0q5 5 9 0M17 33q5 4 11-1" fill="none"/><path stroke="#eb668e" d="M10 29h4m17 0h4"/><path fill="#ee4b75" d="M34 18C13 7 27-3 34 6 43-3 54 10 34 18Z"/><path fill="#ffe069" d="M8 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>`],
+yuru: ['YÜRRÜÜÜ',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="#ff6136" d="M7 27Q10 19 7 14l10 6Q23 11 19 2q14 5 15 19l6-6Q48 39 26 45 6 46 7 27Z"/><path fill="#ffdf51" d="M14 35l3-7 4 4 7-13q0 9 6 14 1 11-10 12-9-1-10-10Z"/><g transform="rotate(-12 24 25)"><path fill="#fff6cc" d="M5 20h10l6 6-6 6H5l6-6zm16 0h10l6 6-6 6H21l6-6z"/></g></svg>`],
+aynen: ['Ayneen ayneeeeen',`<svg viewBox="0 0 48 48" aria-hidden="true" fill="#372132" stroke="#372132" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="25" r="20" fill="#ffcf54"/><g fill="#fff"><circle cx="15" cy="22" r="8"/><circle cx="33" cy="22" r="8"/></g><circle cx="17" cy="18" r="2"/><circle cx="35" cy="18" r="2"/><path d="M17 37q7-3 14-2M9 12l7-3m13 1 8 2" fill="none"/></svg>`],
+};
+const tumCikartmalar={...CIK,
+
+  cay: ['Çay benden', `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="41" rx="15" ry="3" fill="#e7b84b"/><path d="M15 9h18l-2 11c3 3 3 11 0 15l-.6 4H17.6l-.6-4c-3-4-3-12 0-15z" fill="#fff8" stroke="#f6eeda" stroke-width="2"/><path d="M17.6 22c2 1.4 10.8 1.4 12.8 0 1.8 3.4 1.7 9.4-.4 12.8l-.4 2.2H18.4l-.4-2.2c-2.1-3.4-2.2-9.4-.4-12.8z" fill="#c8442f"/><path d="M20 6c-2-2 2-3 0-5M28 6c-2-2 2-3 0-5" fill="none" stroke="#f6eeda" stroke-width="1.6" stroke-linecap="round"/></svg>`],
+  alkis: ['Helal olsun', `<svg viewBox="0 0 48 48"><path d="M24 2l4.4 5.6 6.8-2 1.2 7 7 1.2-2 6.8L47 24l-5.6 4.4 2 6.8-7 1.2-1.2 7-6.8-2L24 46l-4.4-5.6-6.8 2-1.2-7-7-1.2 2-6.8L1 24l5.6-4.4-2-6.8 7-1.2 1.2-7 6.8 2z" fill="#e7b84b" stroke="#a8801f" stroke-width="1.5"/><circle cx="24" cy="24" r="13" fill="#1c8a4a"/><text x="24" y="28" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="9.5" fill="#fff">HELAL</text></svg>`],
+  kral: ['Kral', `<svg viewBox="0 0 48 48"><path d="M6 36l-3-22 11 9 10-15 10 15 11-9-3 22z" fill="#e7b84b" stroke="#a8801f" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="2" fill="#c8442f" stroke="#7d2416" stroke-width="1.5"/><circle cx="24" cy="26" r="3.2" fill="#c8442f"/><circle cx="13" cy="29" r="2.2" fill="#5fd08a"/><circle cx="35" cy="29" r="2.2" fill="#5fd08a"/><circle cx="3" cy="14" r="2.5" fill="#f6eeda"/><circle cx="24" cy="8" r="2.5" fill="#f6eeda"/><circle cx="45" cy="14" r="2.5" fill="#f6eeda"/></svg>`],
+  yatar: ['Yatar bu', `<svg viewBox="0 0 48 48"><path d="M17 7l6-4 7 3 4 6-3 6-9 1-6-5z" fill="#f6eeda" stroke="#b9a988" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 9l4 3-3 4M27 8l-1 6" fill="none" stroke="#b9a988" stroke-width="1.2"/><rect x="7" y="19" width="34" height="5" rx="2" fill="#9fb0a6" stroke="#22302a" stroke-width="1.5"/><path d="M10 24h28l-3 20a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3z" fill="#6c7d74" stroke="#22302a" stroke-width="1.5"/><text x="24" y="39" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="8" fill="#f6eeda">YATAR</text></svg>`],
+  terlik: ['Körsün galiba', `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="#ffd05b" stroke="#4a2a17" stroke-width="2"/><path d="M9 13l9-4m12 1 8 4M17 36q7-6 15 0" fill="none" stroke="#42271d" stroke-width="2.8" stroke-linecap="round"/><g stroke="#292137" stroke-width="3" fill="#fff9df"><circle cx="14" cy="22" r="9"/><circle cx="34" cy="22" r="9"/><path d="M23 22h2M2 19l4 1m36 0 4-1"/></g><g fill="#27223c"><circle cx="18" cy="23" r="3.4"/><circle cx="30" cy="21" r="3.4"/></g><path d="M9 20l4-3m19 1 3-2" fill="none" stroke="#69b4cc" stroke-width="2" stroke-linecap="round"/></svg>`],
+  nazar: ['Maşallah', `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1f4fbf" stroke="#12307a" stroke-width="2"/><circle cx="24" cy="24" r="13" fill="#f6f9ff"/><circle cx="24" cy="24" r="8.5" fill="#6fc3ee"/><circle cx="24" cy="24" r="4.2" fill="#101522"/><circle cx="19" cy="17" r="2.4" fill="#fff" opacity=".8"/></svg>`] };
+function secim(m, s) { // seçim metni (fiş ve bildirimde)
+  if (!m) return s; const [tip, x, n] = s.split('_'); if (tip === 'oz') return m.ad?.[s] || s;
+  if (x === 'x') return 'Berabere'; const tk = x === '1' ? m.an : m.bn; return tip === 'sk' ? `${tk} ${skAd(+n)} kazanır` : `${tk} kazanır`;
+}
+const macAdi = m => !m ? '' : m.ozel ? m.an : `${m.an} vs ${m.bn}`;
+const etiket = (m, s) => m?.ozel ? `${m.an}: ${secim(m, s)}` : secim(m, s);
+const serbest = (m, s) => { const t = S.ben?.takim, v = m.sel[s]; return !t || ((m.a !== t && m.b !== t) || v?.t === t) && v?.y !== t; }; // kendi maçında yalnızca kendine
+const carpan = legs => legs.reduce((c, l) => c * l.o, 1);
+const slipLegs = () => S.slip.map(l => { const m = mac(l.m); return m && m.sel[l.s] && m.durum === 'acik' ? { ...l, o: m.sel[l.s].o, mac: m } : null; }).filter(Boolean);
+
+const icon=(name,size=22)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${({
+ bulten:'M4 4h16v17H4z M9 2h6v4H9z M8 10h8M8 14h8M8 18h4',
+ kuponlar:'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z M15 6v2m0 3v2m0 3v2 M6 12l2 2 4-5',
+ kahve:'M6 6h12c-4 7 3 8-1 13H7C3 14 10 13 6 6z M7 12h10 M3 21h18 M10 3V1m4 2V1',
+ lig:'M6 3h12v5c0 9-12 9-12 0z M6 5H2q0 7 6 7m10-7h4q0 7-6 7 M12 15v4m-4 2h8m-6-2h4',
+ coin:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 7h6c-2 4 2 5 0 8H9c-2-3 2-4 0-8z M8 17h8',
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+ chat:'M3 4h18v13H10l-6 4v-4H3z M8 9h8m-8 4h5',
+ down:'M6 9l6 6 6-6'
+ })[name]}"></path></svg>`;
+let pick='',filterBy='',newsOpen=true,specialOpen=true;
+const coin=icon('coin',17);
+// ---------- görünüm ----------
+function katDeger(s, k) { const i = KAT.indexOf(k); return i === 0 ? (s[1] ? (s[0] / s[1]).toFixed(3).slice(1) : '–') : i === 1 ? (s[3] ? (s[2] / s[3]).toFixed(3).slice(1) : '–') : s[i + 2]; }
+function oBtn(m, s, ad, sinif = '', alt = '') {
+  const v = m.sel?.[s]; if (!v || m.durum !== 'acik') return `<div class="o yok ${sinif}">${ad ? `<small>${esc(ad)}</small>` : ''}<b>–</b></div>`;
+  const sec = S.slip.some(l => l.m === m.id && l.s === s), kilit = !serbest(m, s) || !giseAcik();
+  return `<button class="o ${sec ? 'sec' : ''} ${kilit ? 'kilit' : ''} ${S.sonSec === m.id + '|' + s ? 'pop' : ''} ${sinif}" aria-pressed="${sec}" data-o="${m.id}|${s}">${ad ? `<small>${sinif === 'oz' ? logo(+s.split('_')[2]) : ''}${esc(ad)}</small>` : ''}${alt ? alt.split('|').filter(Boolean).map(x => `<em>${esc(x)}</em>`).join('') : ''}<b>${kilit && !sec ? icon('lock',13)+' ' : ''}${o2(v.o)}</b></button>`;
+}
+function macKart(m) {
+  const ben = S.ben?.takim, benim = m.a === ben || m.b === ben, bit = m.durum === 'bitti', sk = bit ? m.sonuc.skor : m.skor, kat = bit ? m.sonuc.kat : m.kat, ta = S.meta.takimlar[m.a] || {}, tb = S.meta.takimlar[m.b] || {};
+  const p1 = m.sel?.ms_1?.p, p2 = m.sel?.ms_2?.p, px = m.sel?.ms_x?.p || 0, acik = S.acik[m.id] ?? false;
+  let h = `<div class="kart mac ${benim ? 'benim' : ''}">${benim?'<div class="mine">★ &nbsp; Senin maçın</div>':''}<div class="ust"><div class="tk ${m.a === ben ? 'ben' : ''}">${logo(m.a)}${esc(m.an)}<small>${esc(ta.rekor || '')}${ta.sira ? ' · ' + ta.sira + '.' : ''}</small></div><div class="skor">${sk[0]}<small> – </small>${sk[1]}</div><div class="tk b ${m.b === ben ? 'ben' : ''}">${logo(m.b)}${esc(m.bn)}<small>${esc(tb.rekor || '')}${tb.sira ? ' · ' + tb.sira + '.' : ''}</small></div></div>`;
+  if (acik && !bit) h += `<div class="yorum">${esc(S.meta.bulten?.maclar?.[m.id] || '')}</div>`;
+  if (!bit) {
+    if (p1 != null && p2 != null) h += `<div class="cubuk" title="Model tahmini"><i style="width:${p1}%"></i><u style="width:${px}%"></u></div>`;
+    h += m.sel.ms_1 || m.sel.ms_2 ? `<div class="uclu">${oBtn(m, 'ms_1', 'Kazanır' + (p1 != null ? ' · %' + p1 : ''))}${oBtn(m, 'ms_x', 'Berabere')}${oBtn(m, 'ms_2', 'Kazanır' + (p2 != null ? ' · %' + p2 : ''))}</div>` : `<div class="not">Kazanan belli gibi, o gişe kapandı. Skor bahislerine bak.</div>`;
+  }
+  h += `<button class="ac" aria-expanded="${acik}" data-ac="${m.id}" data-v="${acik ? 0 : 1}">${acik?'Kapat':bit?'Kategori sonuçları':'Skor ve kategoriler'} ${icon('down',16)}</button>`;
+  if (acik) {
+    if (!bit) {
+    if(benim)h+='<div class="not">Yalnızca kendi takımına oynayabilirsin.</div>';
+    for(const side of [1,2]){
+      let opts='';
+      for(let n=5;n<=9;n++){const key='sk_'+side+'_'+n;if(m.sel[key]&&serbest(m,key))opts+=oBtn(m,key,skAd(n));}
+      if(opts)h+=`<h3>${esc(side===1?m.an:m.bn)} kazanır</h3><div class="skb">${opts}</div>`;
+    }
+    h+=`<div class="not">Skor = kazananın aldığı kategori sayısı. Eşit biten kategori varsa da kazananın aldığına bakılır (5-3-1 biten maç 5-4 sayılır).</div><h3>Kategori durumu</h3>`; }
+    for (const [i, k] of KAT.entries()) h += `<div class="kat2"><div class="v ${kat[i] > 0 ? 'on' : ''}">${katDeger(m.sa, k)}</div><div class="ad">${KAT_AD[k]}</div><div class="v sag ${kat[i] < 0 ? 'on' : ''}">${katDeger(m.sb, k)}</div></div>`;
+    if (!bit) h += `<div class="not">Kalan oyuncu maçı: ${m.kalan?.[0] ?? '?'} – ${m.kalan?.[1] ?? '?'}</div>`; }
+  return h + '</div>';
+}
+const ozDeger = (m, v) => m.kat === 'fg' || m.kat === 'ft' ? '%' + (v * 100).toFixed(1).replace('.', ',') : v + (m.birim ? ' ' + m.birim : '');
+function ozelKart(m) { // haftanın tek "kötü" bahsi: takım adının altında geçen haftaki ve bu haftaki değeri
+  return `<div class="kart ozelk"><div class="not">${m.kat==='st'?'<b>Kim savunmayı tribünden izliyor?</b> ':''}Haftalık toplam sayılır. Kendi takımına oynayamazsın. Eşitlikte hepsi kazanır.</div><div class="cips">${m.sec.map(k => oBtn(m, k, m.ad[k], 'oz', (m.gecen?.[k] != null ? `Geçen hafta ${ozDeger(m, m.gecen[k])}` : '') + '|' + (m.simdi?.[k] != null ? `Şu an ${ozDeger(m, m.simdi[k])}` : ''))).join('')}</div></div>`;
+}
+function vBulten() {
+  if (!S.meta) return `<div class="bos">Tahta henüz yazılmadı. Kasa ilk çalışmasını yapınca oranlar burada olacak.</div>`;
+  const B = S.meta.bulten || {}, ben = S.ben?.takim, acik = giseAcik(), eski = Date.now() - S.meta.guncel > 30 * 3600e3;
+  const kap = new Date(S.meta.kapanis), bugun = new Date().toDateString() === kap.toDateString(), saat = kap.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  let h = `<div class="gise ${acik ? '' : 'kapali'}"><i></i><span>${S.mod === 'demo' ? 'Gişe açık' : acik ? `Gişe açık · ${bugun ? 'bugün' : kap.toLocaleDateString('tr-TR', { weekday: 'long' })} ${saat}'e kadar` : eski ? 'Gişe kapalı · oranlar güncellenemedi, kasaya haber ver' : 'Gişe kapalı · maçlar oynanıyor, oranlar sabah yenilenir'}</span><span style="margin-left:auto">Hafta ${S.meta.hafta}</span></div>`;
+  if(B.giris)h+=`<details class="news" ${newsOpen?'open':''}><summary>${icon('kahve')}<span><b>Çaycı ne diyor?</b><small>${esc(B.giris)}</small></span>${icon('down',18)}</summary><p>${esc(B.giris)}</p><i>${esc(B.kapanis||'')}</i></details>`;
+  const hafta = S.maclar.filter(m => m.hafta === S.meta.hafta && !m.ozel).sort((x, y) => (y.a === ben || y.b === ben) - (x.a === ben || x.b === ben) || x.a - y.a);
+  const oz = S.maclar.filter(m => m.hafta === S.meta.hafta && m.ozel && m.durum === 'acik' && m.sec?.length);
+  const bm = hafta[0] && (hafta[0].a === ben || hafta[0].b === ben) ? hafta.shift() : null; // önce kendi maçımız, sonra özel bahisler, sonra diğer maçlar
+  h+=(bm?macKart(bm):'')+(oz.length?`<details class="special" ${specialOpen?'open':''}><summary><span class="medal">${icon('lig',24)}</span><span class="question"><small>HAFTANIN ÖZELİ</small>${esc(oz[0].an)}</span> ${icon('down',18)}</summary>${oz.map(ozelKart).join('')}</details>`:'')+hafta.map(macKart).join('');
+  if (!S.maclar.some(m => m.hafta === S.meta.hafta && !m.ozel)) h += `<div class="bos">Bu hafta maç yok.</div>`;
+  const onceki = S.maclar.filter(m => m.hafta === S.meta.hafta - 1 && m.durum === 'bitti' && !m.ozel);
+  if (onceki.length) h += `<h3>Geçen hafta</h3>` + onceki.map(macKart).join('');
+  return h;
+}
+const lafOzet = id => { const t = S.tepkiler.filter(x => x.kupon === id), y = S.yorumlar.filter(x => x.kupon === id).length, say = {}, cs = {}; t.forEach(x => say[x.emoji] = (say[x.emoji] || 0) + 1); S.cikartmalar.filter(x => x.kupon === id).forEach(x => cs[x.tur] = (cs[x.tur] || 0) + 1);
+  return `<div class="laf">${Object.entries(cs).filter(([k]) => Object.hasOwn(tumCikartmalar,k)).map(([k, n]) => `<span class="ck">${tumCikartmalar[k][1]}${n > 1 ? ' ' + n : ''}</span>`).join('')}${Object.entries(say).sort((a, b) => b[1] - a[1]).map(([e, n]) => `<span>${e} ${n}</span>`).join('')}<span>${icon('chat',15)} ${y}</span><small class="when">${zaman(S.kuponlar.find(k=>k.id===id)?.t)} ›</small></div>`; };
+function bacakSatir(k, b, i) {
+  const m=mac(b.m),r=k.sonuc?.[i],x=b.s.split('_')[1];
+  if(!m)return `<div class="lo">${esc(b.s)}</div>`;
+  const g=r==='K'?1:r==='Y'?-1:r?0:gidisat(m,b.s),gs=g>0?'iyi':g<0?'kotu':'';
+  const label=r==='K'?'Tuttu':r==='Y'?'Yattı':r==='I'?'İade':k.uid===S.user.uid?'Seçimim':'Seçim';
+  const pickLine=`<div class="pickline"><span>${label}</span><b>${esc(secim(m,b.s))}</b><strong>×${o2(b.o)}</strong></div>`;
+  if(m.ozel){const no=+b.s.split('_')[2];return `<div class="lo">${logo(no)}<b>${esc(m.an)}</b>${m.simdi?.[b.s]!=null?`<small class="${gs}">${m.durum==='bitti'?'Hafta sonu':'Şu an'} · ${ozDeger(m,m.simdi[b.s])}</small>`:''}</div>${pickLine}`;}
+  const bit=m.durum==='bitti',sk=bit?m.sonuc.skor:m.skor;
+  return `<div class="lm"><div class="t ${x==='1'?'sec':''}">${logo(m.a)}${esc(m.an)}</div><div class="as"><em>${bit?'Sonuç':r?'Skor':'Anlık skor'}</em><b class="${gs}">${sk[0]}–${sk[1]}</b></div><div class="t b ${x==='2'?'sec':''}">${logo(m.b)}${esc(m.bn)}</div></div>${pickLine}`;
+}
+const kokKupon = k => k.kaynak ? S.kuponlar.find(x => x.id === k.kaynak) : null;
+function kuponKart(k, { laf = true, tik = true } = {}) {
+  const c = carpan(k.bacak), dm = { kazandi: 'TUTTU', kaybetti: 'YATTI', iade: 'İADE' }[k.durum], kisi = S.takimlar[k.takim]?.ad, kok = kokKupon(k), ort = S.kuponlar.filter(x => x.kaynak === k.id);
+  const last=S.tab==='kahve'&&laf?S.yorumlar.filter(x=>x.kupon===k.id).sort((a,b)=>b.t-a.t)[0]:null;
+  const gd = k.durum === 'acik' ? k.bacak.map(b => gidisat(mac(b.m), b.s)) : [], yol = gd.includes(-1) ? 'y-kotu' : gd.length && gd.every(g => g > 0) ? 'y-iyi' : '';
+  return `<div class="kupon d-${k.durum} ${yol} ${S.yeni === k.id ? 'yeni' : ''}" ${tik ? `role="button" tabindex="0" data-detay="${k.id}"` : ''}><div class="bas-l"><span>${logo(k.takim)}${esc(takimAd(k.takim))}${kisi ? ` <span class="zaman">${esc(kisi)}</span>` : ''}</span>${dm ? `<div class="damga ${k.durum}">${dm}</div>` : ''}<span class="zaman kind">${k.bacak.length > 1 ? k.bacak.length + "'lü kombine" : 'Tekli'}</span></div>${kok ? `<div class="ortak-e">🤝 ${esc(takimAd(kok.takim))} kuponuna ortak</div>` : ''}${k.bacak.map((b, i) => bacakSatir(k, b, i)).join('')}<div class="alt"><span>${jt(k.tutar)} ${coin} × ${o2(c)}</span><span>${k.durum === 'acik' ? 'Olası: ' + jt(Math.floor(k.tutar * c)) : 'Ödeme: ' + jt(k.odeme)} ${coin}</span></div>${ort.length ? `<div class="ortaklar">🤝 ${ort.map(x => `${esc(takimAd(x.takim))} de ${jt(x.tutar)} bastı`).join(' · ')}</div>` : ''}${last?`<div class="snippet"><b>${esc(takimAd(last.takim))}</b> ${esc(last.metin)}</div>`:''}${laf ? lafOzet(k.id) : ''}</div>`;
+}
+function vKuponlar() {
+  const k = S.kuponlar.filter(k => k.uid === S.user.uid), a = k.filter(x => x.durum === 'acik'), b = k.filter(x => x.durum !== 'acik');
+  if (!k.length) return `<div class="bos">Daha kupon kesmemişsin.<br>Bülten sekmesinden bir orana dokun, kupon cebinde.</div>`;
+  const list=k.filter(x=>!filterBy||x.durum===filterBy),net=b.reduce((sum,x)=>sum+(x.odeme||0)-x.tutar,0);
+  return `<div class="heading">Kuponlarım</div><div class="stats">${[['Toplam',k.length],['Tuttu',b.filter(x=>x.durum==='kazandi').length],['Yattı',b.filter(x=>x.durum==='kaybetti').length],['Net jeton',(net>0?'+':'')+jt(net)]].map(([key,val])=>`<div>${key}<strong>${val}</strong></div>`).join('')}</div>
+  <div class="filters">${[['','Tümü'],['acik','Bekleyen'],['kazandi','Tutan'],['kaybetti','Yatan']].map(([key,name])=>`<button data-is="filter" data-key="${key}" aria-pressed="${key===filterBy}">${name}</button>`).join('')}</div>`+(S.yeni?'<div class="yazici"></div>':'')+(list.map(x=>kuponKart(x)).join('')||'<div class="bos">Bu grupta henüz kupon yok.</div>');
+}
+function vKahve() { // herkesin kuponları: önce bekleyenler, aşağıda tarih sırasıyla bitenler
+  const asil = S.kuponlar.filter(x => !kokKupon(x)), a = asil.filter(x => x.durum === 'acik'), b = asil.filter(x => x.durum !== 'acik'); // ortak basılanlar asıl kuponun altında görünür
+  let h = `<div class="heading">Kahve <small>${a.length} kupon masada</small></div>` + (a.map(k => kuponKart(k)).join('') || `<div class="bos">Daha kimse kupon basmadı. İlk sen ol.</div>`), hf = null;
+  for (const k of b) { if (k.hafta !== hf) { hf = k.hafta; h += `<h3>Sonuçlanan · Hafta ${hf}</h3>`; } h += kuponKart(k); }
+  if (S.meta && S.meta.hafta - S.geri > 1) h += `<button class="ikincil" data-is="geri">Daha eskileri göster</button>`;
+  return h;
+}
+function vLig() {
+  const cz = Object.entries(S.cuzdanlar).map(([uid, c]) => ({ uid, ...c, acik: S.kuponlar.filter(k => k.uid === uid && k.durum === 'acik').reduce((s, k) => s + k.tutar, 0) })).sort((a, b) => b.kar - a.kar || b.bakiye - a.bakiye);
+  const hs=S.meta?.haftaSonu,rank=cz.findIndex(c=>c.uid===S.user.uid);
+  let h=`<div class="heading">Lig <small>Toplam kâr</small></div><div class="pod">${cz.slice(0,3).map((c,i)=>`<div class="rank r${i}">${logo(c.takim)}<strong>${i+1}</strong><b>${esc(takimAd(c.takim))}</b><span>${c.kar>0?'+':''}${jt(c.kar)}</span></div>`).join('')}</div>`;
+  if(rank>=0)h+=`<div class="me">${rank===0?'Lidersin!':(rank+1)+'. sıradasın · '+(cz[0].kar===cz[rank].kar?'Liderle kârın eşit':'Liderle aranda '+jt(cz[0].kar-cz[rank].kar)+' jeton var')}</div>`;
+  if (hs && (hs.kral || hs.dip || hs.vurgun || hs.oduller?.length)) h += `<div class="serit"><button class="toren-d" data-is="toren">▶ Töreni izle</button><b>Hafta ${hs.hafta} kapanışı</b><div class="awards">${[
+    hs.kral&&['Haftanın kralı',hs.kral.takim,'+'+jt(hs.kral.net)],
+    hs.dip&&['Haftanın enayisi',hs.dip.takim,jt(hs.dip.net)],
+    hs.vurgun&&['En büyük vurgun',hs.vurgun.takim,jt(hs.vurgun.odeme)],
+    ...(hs.oduller||[]).map(o=>[o.tur==='ikram'?'Üç haftalık seri':'Teselli çayı',o.takim,'+'+jt(o.jeton)])
+  ].filter(Boolean).map(([title,no,value])=>`<div>${logo(no)}<span><small>${title}</small>${esc(takimAd(no))}</span><strong>${value}</strong></div>`).join('')}</div></div>`;
+  const seri = c => c.seri > 0 ? ' ' + '🔥'.repeat(c.seri) : c.seri < 0 ? ' ' + '🧊'.repeat(-c.seri) : '';
+  h += `<div class="kart league"><table><tr><th></th><th>Takım</th><th>Kâr</th><th>Kasa</th><th>T-Y</th></tr>${cz.map((c, i) => `<tr class="${c.uid === S.user.uid ? 'ben' : ''}"><td>${i ? i + 1 : '👑'}</td><td>${logo(c.takim)}${esc(takimAd(c.takim))}${seri(c)}${c.iflas ? ' ' + '💀'.repeat(Math.min(3, c.iflas)) : ''}<small>${esc(S.takimlar[c.takim]?.ad || '')}${c.acik ? ' · ' + jt(c.acik) + ' oyunda' : ''}</small></td><td class="${c.kar > 0 ? 'art' : c.kar < 0 ? 'eks' : ''}">${c.kar > 0 ? '+' : ''}${jt(c.kar)}</td><td>${jt(c.bakiye)}</td><td>${c.kazanan}-${c.kaybeden}</td></tr>`).join('')}</table><div class="not">Sıralama toplam kâra göre (maaş ve ikram sayılmaz). 🔥 kârlı hafta serisi, 🧊 zararlı hafta serisi: üçüncüde ikram ya da teselli çayı gelir. 💀 iflas. ${14 - cz.length > 0 ? 14 - cz.length + ' takım daha bekleniyor.' : 'Herkes masada.'}</div></div>`;
+  return h;
+}
+function vKapi() { // ilk açılış: giriş ve takım seçimi olmadan içeri girilmez
+  const bardak = `<svg viewBox="0 0 32 32"><path d="M9 4h14l-1.5 9c2.5 2 2.5 9 0 12l-.5 3H11l-.5-3c-2.5-3-2.5-10 0-12z" fill="#f6eeda22" stroke="#f6eeda" stroke-width="1.6"/><path d="M11.4 14.5c1.5 1 7.7 1 9.2 0 1.4 2.6 1.3 7.5-.3 10.2l-.3 1.6h-8l-.3-1.6c-1.6-2.7-1.7-7.6-.3-10.2z" fill="#c8442f"/><ellipse cx="16" cy="29.4" rx="9" ry="1.6" fill="#e7b84b"/></svg>`;
+  if(!S.user)return `<div class="kapi welcome"><div class="crest"><i><svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 27C2 15 21 17 12 6M22 25C12 13 31 14 22 2M31 27C21 17 38 17 31 9"/></svg></i>${bardak}</div><h1>Kıraathane</h1><div class="eyebrow">FANTASY BASKETBOL</div><h2>Çaylar hazır, oranlar tahtada.</h2><p>Takımını seç, kuponunu yap,<br>arkadaşlarına lafını at.</p><button class="bas" data-is="giris">${S.mod==='demo'?'Demoya gir':'Google ile giriş'} &nbsp; →</button><p class="info">${jt(S.meta?.ayar?.baslangic || 1000)} sanal jetonla başlarsın. Her pazartesi maaş yatar.${S.mod==='demo'?'<br>Oranlar gerçek lig verisinden gelir. Kuponlar ve jetonlar yalnızca bu cihazda saklanır.':''}</p></div>`;
+  return `<div class="kapi choose"><div class="eyebrow">KIRAATHANE</div><h1>Hangi takım senin?</h1><p>Onayladıktan sonra takımını değiştiremezsin.</p></div><div class="takimsec">${Object.entries(S.meta?.takimlar || {}).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([no, t]) => `<button aria-pressed="${pick===no}" data-takim="${no}" ${S.takimlar[no] && S.mod === 'canli' ? 'disabled' : ''}>${logo(no)}${esc(t.ad)}</button>`).join('')}</div>${S.meta ? '' : `<div class="bos">Takım listesi kasanın ilk çalışmasından sonra gelir.</div>`}<div class="confirm"><button class="bas" data-is="confirm" ${pick?"":"disabled"}>${pick?esc(takimAd(+pick))+" · Onayla":"Takımını seç"}</button></div><button class="ikincil" data-is="cikis">Başka hesapla gir</button>`;
+}
+function vBen() {
+  const a = S.meta?.ayar || { baslangic: 1000, maas: 200, minKupon: 10 }, c = cuzdan();
+  let h = `<div class="kart"><div class="satir"><b>${esc(takimAd(S.ben.takim))}</b><span>${esc(S.ben.ad || '')}</span></div>${c ? `<div class="satir"><span>Kasa</span><b>${jt(c.bakiye)} 🪙</b></div><div class="satir"><span>Toplam kâr</span><b class="${c.kar > 0 ? 'art' : c.kar < 0 ? 'eks' : ''}">${c.kar > 0 ? '+' : ''}${jt(c.kar)}</b></div><div class="satir"><span>Tutan / yatan kupon</span><b>${c.kazanan} / ${c.kaybeden}</b></div><div class="satir"><span>Bugüne kadar oynanan</span><b>${jt(c.yatan)} 🪙</b></div>${c.ikram ? `<div class="satir"><span>Kasadan ikram</span><b>${jt(c.ikram)} 🪙</b></div>` : ''}` : ''}
+<div class="ayar" style="margin-top:6px"><span>Sesler</span><button data-is="ses">${SES.acik ? '🔊 Açık' : '🔇 Kapalı'}</button></div><div class="ayar"><span>Son kupon animasyonları</span><button data-is="tekrar">▶ Tekrar oynat</button></div><button class="ikincil" data-is="cikis">Çıkış yap</button></div>`;
+  h += `<div class="kart"><b>🔔 Bildirimler</b><div class="not">Biri kupon basınca, kuponuna laf atılınca ve hafta sonuçlanınca telefona bildirim gelir.</div>${S.ntfy ? `<ul class="kural"><li>Telefona <b>ntfy</b> uygulamasını kur (ücretsiz, hesap istemez).</li><li>"Subscribe to topic" de, şu kanal adını yaz:</li></ul><code class="kanal">${esc(S.ntfy)}</code><button class="ikincil" data-is="kanal">Kanal adını kopyala</button>` : `<div class="not">${S.mod === 'demo' ? 'Demoda bildirim yok.' : 'Kanal henüz ayarlanmadı (kasa NTFY_TOPIC bekliyor).'}</div>`}</div>`;
+  h += `<div class="kart"><b>Nasıl oynanır?</b><ul class="kural">
+<li>Herkes <b>${jt(a.baslangic)} jetonla</b> başlar. Her pazartesi <b>${jt(a.maas)} jeton maaş</b> yatar; paran bitse de oyundan düşmezsin (ama 💀 yersin).</li>
+<li>Oranları yapay zekâ uydurmaz: her sabah kadrolar, sakatlar ve kalan maçlarla hafta <b>5.000 kez simüle edilir</b>, oran oradan çıkar. Bülteni yazan Claude sadece yorum yapar.</li>
+<li>Her maçta <b>kim kazanır / berabere</b> ve <b>skor</b> bahsi var (5-4, 6-3, 7-2, 8-1, 9-0). Skor, kazananın aldığı kategori sayısıdır.</li>
+<li>Her hafta tek bir <b>özel bahis</b> açılır ve hep kötü tarafa oynanır: en az blok, en kötü şut yüzdesi, en çok top kaybı… Kendi takımına oynayamazsın.</li>
+<li>Kombine en fazla <b>4 seçim</b>; aynı maçtan tek seçim. En az kupon ${jt(a.minKupon)} jeton.</li>
+<li><b>Kendi maçında yalnızca kendine</b> oynayabilirsin. Şike yok.</li>
+<li>Gişe her gün günün ilk NBA maçından 5 dk önce kapanır, sabah yeni oranlarla açılır. Kuponlar <b>hafta bitince</b> sonuçlanır; oran kuponu bastığın andaki orandır.</li>
+<li><b>Kahve</b> sekmesinde herkesin kuponu görünür. Kupona dokun, emojini bırak, lafını at. Beğendiysen <b>Sen de bas</b> ile aynı tahmine ortak ol.</li>
+<li><b>Çıkartma</b> atmak ${a.cikartma ?? 5} jeton; para kupon sahibine gider (kasa sabah yatırır). Emoji ve yorum bedava.</li>
+<li>Kupondaki skor <b>yeşilse</b> tahmin şu an tutuyor, <b>kırmızıysa</b> yatıyor.</li>
+<li>Üst üste <b>3 hafta kâr</b> edene kasadan ikram, üst üste <b>3 hafta zarar</b> edene teselli çayı.</li>
+<li>Sıralama bakiyeye değil <b>toplam kâra</b> göre. Jeton sanaldır, gerçek paraya çevrilmez.</li></ul></div>`;
+  return h;
+}
+// ---------- efektler ----------
+const FX = $('#fx'), AZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kilit = 0, bekleyen = false, animSuruyor = false;
+const kilitle = ms => { kilit = Date.now() + ms; setTimeout(() => { if (Date.now() >= kilit && bekleyen) { bekleyen = false; ciz(); } }, ms + 30); }; // animasyon sürerken ekran yeniden çizilmesin
+const bekleMs = ms => new Promise(r => setTimeout(r, ms));
+const orta = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function parca(html, x, y, css = '') { const d = document.createElement('div'); d.className = 'p'; d.innerHTML = html; d.style.cssText = `left:${x}px;top:${y}px;${css}`; FX.appendChild(d); return d; }
+function ucur(html, [x0, y0], [x1, y1], { sure = 700, gecikme = 0, yay = 80, css = '' } = {}) { // yay çizerek uçan parça
+  const d = parca(html, x0, y0, css), mx = (x1 - x0) / 2, my = Math.min(y0, y1) - yay - y0;
+  const a = d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: `translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) scale(1.15)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${x1 - x0}px),calc(-50% + ${y1 - y0}px)) scale(.5)`, opacity: .9 }], { duration: sure, delay: gecikme, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'both' });
+  a.onfinish = () => d.remove(); return a.finished; }
+const zipla = el => el && el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+function konfeti([x, y], n = 28) { const renk = ['#e7b84b', '#c8442f', '#f6eeda', '#5fd08a']; for (let i = 0; i < n; i++) { const d = parca('', x, y, `width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px;background:${renk[i % 4]};border-radius:2px`), ax = (Math.random() - .5) * 340, up = 90 + Math.random() * 150;
+  d.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: `translate(${ax * .6}px,${-up}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: .35, easing: 'ease-in' }, { transform: `translate(${ax}px,${260 + Math.random() * 220}px) rotate(${360 + Math.random() * 720}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: 'ease-out', fill: 'both' }).onfinish = () => d.remove(); } }
+function emojiPatla(el, e) { if (AZ) return; const [x, y] = orta(el); for (let i = 0; i < 7; i++) { const d = parca(e, x, y, 'font-size:24px'); d.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.random() - .5) * 150}px),${-90 - Math.random() * 130}px) scale(${1 + Math.random()}) rotate(${(Math.random() - .5) * 60}deg)`, opacity: 0 }], { duration: 800 + Math.random() * 500, delay: i * 40, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => d.remove(); } }
+// kasadaki sayı sayarak değişir
+let gBakiye = null, hBakiye = null, tw = 0;
+function bakiyeGit(hedef) { const el = $('#kasaSayi'); if (!el) return; if (gBakiye == null || AZ) { gBakiye = hBakiye = hedef; el.textContent = jt(hedef); return; } if (hedef === hBakiye) { if (!tw) el.textContent = jt(hedef); return; }
+  const bas = gBakiye, t0 = performance.now(); hBakiye = hedef; cancelAnimationFrame(tw); const renk = hedef > bas ? '#5fd08a' : '#ff7a66';
+  const adim = t => { const k = Math.min(1, (t - t0) / 800), e2 = $('#kasaSayi'); gBakiye = Math.round(bas + (hedef - bas) * (1 - Math.pow(1 - k, 3))); if (e2) { e2.textContent = jt(gBakiye); e2.style.color = k < 1 ? renk : ''; } if (k < 1) tw = requestAnimationFrame(adim); else { tw = 0; gBakiye = hedef; } }; tw = requestAnimationFrame(adim); }
+const COP = `<svg viewBox="0 0 96 110" width="96" height="110"><g class="kapak"><rect x="10" y="14" width="76" height="10" rx="4" fill="#9fb0a6"/><rect x="38" y="6" width="20" height="10" rx="4" fill="#7c8c82"/></g><path d="M16 28h64l-6 74a8 8 0 0 1-8 7H30a8 8 0 0 1-8-7z" fill="#6c7d74" stroke="#22302a" stroke-width="2"/><path d="M34 40v54M48 40v54M62 40v54" stroke="#22302a" stroke-width="3" stroke-linecap="round"/></svg>`;
+// tutan kupon: zarlar yuvarlanır, damga iner, konfeti patlar, jetonlar kasaya uçar
+async function kazanAnim(kart) {
+  cal('zar'); const r = kart.getBoundingClientRect(), dm = kart.querySelector('.damga'), yuz = ['⚃', '⚄', '⚅']; if (dm) dm.style.opacity = 0; kart.classList.add('isik');
+  [0, 1].forEach(i => { const d = parca(`<span class="zar">${yuz[Math.floor(Math.random() * 3)]}</span>`, r.left - 30, r.top + r.height * .5 + i * 12), x = r.width * .5 + i * 52;
+    d.animate([{ transform: 'translate(-50%,-140px) rotate(0)', opacity: 0 }, { transform: `translate(${x * .55}px,8px) rotate(${380 + i * 90}deg)`, opacity: 1, offset: .4, easing: 'ease-out' }, { transform: `translate(${x * .85}px,-22px) rotate(${600 + i * 90}deg)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${x}px,0) rotate(${720 + i * 90}deg)`, opacity: 1, offset: .76 }, { transform: `translate(${x}px,0) rotate(${720 + i * 90}deg)`, opacity: 1, offset: .92 }, { transform: `translate(${x}px,0) rotate(${720 + i * 90}deg) scale(.6)`, opacity: 0 }], { duration: 1700, delay: i * 80, fill: 'both' }).onfinish = () => d.remove(); });
+  await bekleMs(900); if (!kart.isConnected) return; if (dm) { dm.style.opacity = ''; dm.classList.add('vur'); } kart.classList.add('sars');
+  await bekleMs(240); const m = dm ? orta(dm) : orta(kart), hedef = orta($('#kasa')); konfeti(m);
+  for (let i = 0; i < 10; i++) ucur('🪙', [m[0] + (Math.random() - .5) * 70, m[1] + (Math.random() - .5) * 20], hedef, { sure: 700, gecikme: 120 + i * 60, yay: 30 + Math.random() * 70, css: 'font-size:20px' });
+  await bekleMs(950); zipla($('#kasa')); await bekleMs(650); kart.classList.remove('isik', 'sars');
+}
+// yatan kupon: damga iner, kupon buruşur, çöp kovasına gider
+async function kaybetAnim(kart) {
+  const dm = kart.querySelector('.damga'); if (dm) dm.classList.add('vur'); kart.classList.add('sol', 'sars'); await bekleMs(700); if (!kart.isConnected) return;
+  const r = kart.getBoundingClientRect(), kop = kart.cloneNode(true), cx = innerWidth / 2, cy = innerHeight - 170; kop.classList.remove('sars'); kop.removeAttribute('data-detay');
+  kop.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0`; FX.appendChild(kop); kart.style.visibility = 'hidden';
+  const cop = parca(COP, cx, innerHeight + 70, ''); cop.classList.add('acik'); cop.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-250px)' }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'forwards' });
+  const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), top = 'polygon(18% 20%,50% 10%,82% 22%,90% 52%,80% 82%,50% 90%,20% 80%,10% 50%)';
+  await kop.animate([
+    { transform: 'none', borderRadius: '12px', clipPath: 'polygon(0 0,50% 0,100% 0,100% 50%,100% 100%,50% 100%,0 100%,0 50%)' },
+    { transform: 'scale(.95,.9) rotate(-2deg)', clipPath: 'polygon(3% 6%,48% 0,97% 5%,100% 52%,95% 96%,50% 100%,4% 94%,0 48%)', offset: .16 },
+    { transform: 'scale(.72,.62) rotate(5deg)', clipPath: 'polygon(10% 14%,45% 4%,88% 12%,96% 50%,86% 90%,52% 96%,12% 86%,4% 50%)', filter: 'brightness(.95)', offset: .32 },
+    { transform: 'scale(.44,.4) rotate(-9deg)', borderRadius: '40%', clipPath: top, filter: 'brightness(.88)', offset: .48 },
+    { transform: 'scale(.4,.36) rotate(-4deg)', borderRadius: '40%', clipPath: top, filter: 'brightness(.88)', offset: .56, easing: 'ease-out' },
+    { transform: `translate(${dx * .55}px,${dy * .45 - 110}px) scale(.3) rotate(140deg)`, borderRadius: '50%', clipPath: top, offset: .8, easing: 'ease-in' },
+    { transform: `translate(${dx}px,${dy}px) scale(.12) rotate(320deg)`, borderRadius: '50%', clipPath: top, filter: 'brightness(.8)' }], { duration: 1400, fill: 'forwards' }).finished;
+  kop.remove(); cop.classList.remove('acik'); cop.animate([{ transform: 'translate(-50%,-250px) rotate(0)' }, { transform: 'translate(-50%,-238px) rotate(-8deg)' }, { transform: 'translate(-50%,-256px) rotate(6deg)' }, { transform: 'translate(-50%,-250px) rotate(0)' }], { duration: 400 });
+  for (let i = 0; i < 7; i++) { const t = parca('', cx, cy - 30, 'width:10px;height:10px;border-radius:50%;background:#cdbf9f'); t.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: .8 }, { transform: `translate(${(Math.random() - .5) * 130}px,${-50 - Math.random() * 70}px) scale(2.6)`, opacity: 0 }], { duration: 650, fill: 'both' }).onfinish = () => t.remove(); }
+  await bekleMs(600); await cop.animate([{ transform: 'translate(-50%,-250px)' }, { transform: 'translate(-50%,0)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished; cop.remove();
+  kart.style.visibility = ''; kart.classList.remove('sol', 'sars'); kart.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+}
+// sonuçlanan kuponlarım için bir kerelik animasyon
+async function animKontrol() {
+  if (animSuruyor || S.yeni || S.tab !== 'kuponlar' || !S.user || !$('#perde').hidden) return;
+  const gor = depo.al('kiraathane-gorulen', null), bit = S.kuponlar.filter(k => k.uid === S.user.uid && (k.durum === 'kazandi' || k.durum === 'kaybetti'));
+  if (gor == null) { depo.yaz('kiraathane-gorulen', bit.map(k => k.id)); return; } // ilk kurulumda eskileri oynatma
+  const yeni = bit.filter(k => !gor.includes(k.id)).slice(0, 3); if (!yeni.length) return;
+  depo.yaz('kiraathane-gorulen', [...gor, ...yeni.map(k => k.id)].slice(-300)); if (AZ) return;
+  animSuruyor = true; kilitle(yeni.length * 4200 + 800); await bekleMs(450);
+  for (const k of yeni) { const el = document.querySelector(`.kupon[data-detay="${k.id}"]`); if (!el || !el.isConnected || S.tab !== 'kuponlar') break; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); await bekleMs(420); await (k.durum === 'kazandi' ? kazanAnim(el) : kaybetAnim(el)); await bekleMs(300); }
+  animSuruyor = false; kilit = 0; if (bekleyen) { bekleyen = false; ciz(); }
+}
+function ciz() {
+  if($('.news')) newsOpen=$('.news').open;if($('.special'))specialOpen=$('.special').open; if (Date.now() < kilit) { bekleyen = true; return; }
+  const c = cuzdan(), iceri = S.hazir && S.user && S.ben, ks = $('#kasa'); ks.hidden = !iceri;
+  if (iceri) { const bh = takimAd(S.ben.takim).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); if (ks.dataset.k !== bh) { ks.dataset.k = bh; ks.innerHTML = `<span><b id="kasaSayi"></b> ${coin}</span>${logo(S.ben.takim)}`; gBakiye = hBakiye = null; } bakiyeGit(c?.bakiye ?? 0); } else { ks.dataset.k = ''; gBakiye = hBakiye = null; }
+  $('#alt').textContent = S.ben ? takimAd(S.ben.takim) : 'Lig kuponları'; if(iceri&&S.mod==='demo')$('#alt').textContent+=' · DEMO';
+  const benim = S.user ? S.kuponlar.filter(k => k.uid === S.user.uid && k.durum === 'acik').length : 0;
+  $('#nav').hidden = !iceri; $('header').hidden=!iceri;document.body.classList.toggle('entry',!iceri);
+  $('#nav').innerHTML = [['bulten', '📋', 'Bülten'], ['kuponlar', '🎟️', 'Kuponlarım'], ['kahve', '☕', 'Kahve'], ['lig', '🏆', 'Lig']].map(([k, i, a]) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}"><span>${icon(k)}${k==='kuponlar'&&benim?'<sup>'+benim+'</sup>':''}</span>${a}</button>`).join('');
+  $('#ana').innerHTML = (!S.hazir ? `<div class="bos">Çaylar demleniyor…</div>` : !iceri ? vKapi() : { bulten: vBulten, kuponlar: vKuponlar, kahve: vKahve, lig: vLig, ben: vBen }[S.tab]());
+  const L = iceri ? slipLegs() : [], bar = $('#bar'), perde = $('#perde'); bar.hidden = !L.length || !perde.hidden;
+  if (L.length) bar.innerHTML = `<span>${icon("kuponlar",19)} Kupon · ${L.length} seçim</span><span>${o2(carpan(L))} ▸</span>`;
+  if (!perde.hidden) { if (S.detay) detayCiz(); else if (document.activeElement?.id !== 'tutar') fisCiz(); }
+  if (iceri) { animKontrol(); if(S.mod!=='demo')torenKontrol(); }
+}
+function sorunBul(L) { const c = cuzdan(), a = S.meta?.ayar || { minKupon: 10 }, tutar = Math.floor(+S.tutar || 0);
+  return !giseAcik() ? 'Gişe kapalı' : L.some(l => !serbest(l.mac, l.s)) ? 'Kendi maçında yalnızca kendine oynayabilirsin' : tutar < a.minKupon ? `En az ${a.minKupon} jeton` : c && tutar > c.bakiye ? 'Kasan yetmiyor' : null; }
+function fisCiz() {
+  const L = slipLegs(), c = cuzdan(), tutar = Math.floor(+S.tutar || 0), carp = carpan(L);
+  if (!L.length) { $('#perde').hidden = true; return ciz(); }
+  const sorun = sorunBul(L);
+  const cik = S.perdeYeni ? 'cik' : ''; S.perdeYeni = false;
+  $('#perde').innerHTML = `<div class="fis ${cik}"><h2>${icon("kahve",20)} KIRAATHANE</h2><div style="text-align:center;font-size:12px;color:#7a684d">Hafta ${S.meta.hafta} · ${L.length > 1 ? L.length + "'lü kombine" : 'tekli kupon'}</div><div class="cizgi"></div>
+${L.map(l => `<div class="bacak"><div>${esc(secim(l.mac, l.s))}<small>${esc(macAdi(l.mac))}</small></div><b>${o2(l.o)}</b><button data-sil="${l.m}" aria-label="Çıkar">×</button></div>`).join('')}
+<div class="cizgi"></div><div class="satir"><span>Toplam oran</span><b>${o2(carp)}</b></div>
+<div class="tutar"><input id="tutar" aria-label="Kupon tutarı" type="number" inputmode="numeric" min="1" step="1" value="${tutar || ''}" placeholder="Jeton">${[50, 100, 250].map(n => `<button aria-pressed="${tutar===n}" data-tut="${n}">${n}</button>`).join('')}<button aria-pressed="${tutar===c?.bakiye}" data-tut="hepsi">Hepsi</button></div>
+<div class="satir payout"><span>Olası ödeme</span><b id="olasi">${jt(Math.floor(tutar*carp))} ${coin}</b></div><div class="satir"><span>Net kazanç</span><b id="profit">${jt(Math.floor(tutar*carp)-tutar)}</b></div><div class="satir"><span>Kalan jeton</span><b id="left">${jt((c?.bakiye||0)-tutar)}</b></div>
+<button class="bas" data-is="bas" ${sorun || S.mesgul ? 'disabled' : ''}>${sorun || (S.mesgul ? 'Basılıyor…' : 'Kuponu bas')}</button>
+<button class="ikincil" style="border-color:#b9a988" data-is="kapat">Vazgeç</button></div>`;
+}
+// kupon ayrıntısı: emoji bırak, laf at. Yazı kutusu yeniden çizilmez (yazarken odak kaybolmasın).
+function detayCiz() {
+  const k = S.kuponlar.find(x => x.id === S.detay); if (!k) { S.detay = null; $('#perde').hidden = true; return; }
+  const p = $('#perde'); if (p.dataset.k !== k.id) { p.dataset.k = k.id; const ortakOlur = k.durum === 'acik' && k.uid !== S.user.uid && giseAcik();
+    p.innerHTML = `<div class="fis cik"><div id="detayIc"></div>${ortakOlur ? `<div class="yaz ortak"><input id="ortakTutar" type="number" inputmode="numeric" min="1" step="1" placeholder="Jeton" value="50"><button data-is="ortak">🤝 Sen de bas</button></div>` : ''}<div class="yaz"><input id="laf" maxlength="140" placeholder="İki laf çak…" autocomplete="off"><button data-is="yorum">Gönder</button></div><button class="ikincil" style="border-color:#b9a988" data-is="kapat">Kapat</button></div>`; }
+  const t = S.tepkiler.filter(x => x.kupon === k.id), y = S.yorumlar.filter(x => x.kupon === k.id).sort((a, b) => a.t - b.t), benim = t.find(x => x.uid === S.user.uid)?.emoji;
+  const showStickers=p.querySelector('.stickers')?.open??true;
+  $('#detayIc').innerHTML = kuponKart(k, { laf: false, tik: false }) + `<div class="emojiler">${EMOJI.map(e => `<button class="${benim === e ? 'ben' : ''}" data-emoji="${e}">${e}<small>${t.filter(x => x.emoji === e).length || ''}</small></button>`).join('')}</div>`
+    + (k.uid !== S.user.uid ? `<details class="stickers" ${showStickers?"open":""}><summary class="cik-b">Çıkartma at · Tanesi ${S.meta?.ayar?.cikartma ?? 5} jeton <small>Jeton kupon sahibine gider.</small></summary><div class="ciklar">${Object.entries(CIK).map(([key, [ad, svg]]) => `<button data-cik="${key}">${svg}<small>${ad}</small></button>`).join('')}</div></details>` : '')
+    + (S.cikartmalar.some(x => x.kupon === k.id) ? `<div class="kimler">${Object.keys(tumCikartmalar).filter(c => S.cikartmalar.some(x => x.kupon === k.id && x.tur === c)).map(c => `<b>${tumCikartmalar[c][0]}:</b> ${S.cikartmalar.filter(x => x.kupon === k.id && x.tur === c).map(x => esc(takimAd(x.takim))).join(', ')}`).join(' · ')}</div>` : '')
+    + (t.length ? `<div class="kimler">${EMOJI.filter(e => t.some(x => x.emoji === e)).map(e => `${e} ${t.filter(x => x.emoji === e).map(x => esc(takimAd(x.takim))).join(', ')}`).join(' · ')}</div>` : '')
+    + (y.map(x => `<div class="yorum-l"><b>${esc(takimAd(x.takim))}<small>${zaman(x.t)}</small></b>${esc(x.metin)}</div>`).join('') || `<div class="yorum-l" style="color:#9a8a6c">Masa sessiz. İlk lafı sen çak.</div>`);
+}
+
+// ---------- hafta sonu töreni: pazartesi ilk açılışta bir kez ----------
+function torenSayfalar() { const hs = S.meta?.haftaSonu; if (!hs) return []; const P = [{ ik: '🫖', ust: `Hafta ${hs.hafta}`, baslik: 'Hesap kapandı', alt: hs.kupon != null ? `${hs.kupon} kupon sonuçlandı, kasadan ${jt(hs.odenen || 0)} jeton çıktı.` : 'Kuponlar sonuçlandı.' }];
+  if (hs.kral) P.push({ takim: hs.kral.takim, ust: 'Haftanın kralı', baslik: takimAd(hs.kral.takim), alt: `+${jt(hs.kral.net)} jeton kâr`, damga: 'KRAL', tur: 'iyi' });
+  if (hs.vurgun) P.push({ takim: hs.vurgun.takim, ust: 'En büyük vurgun', baslik: takimAd(hs.vurgun.takim), alt: `${jt(hs.vurgun.tutar)} jeton bastı, ${jt(hs.vurgun.odeme)} jeton aldı${hs.vurgun.secim > 1 ? ` (${hs.vurgun.secim}'lü kombine)` : ''}`, damga: 'VURGUN', tur: 'iyi' });
+  if (hs.dip) P.push({ takim: hs.dip.takim, ust: 'Haftanın enayisi', baslik: takimAd(hs.dip.takim), alt: `${jt(hs.dip.net)} jeton. Çaylar ondan.`, damga: 'YATTI', tur: 'kotu' });
+  for (const o of hs.oduller || []) P.push({ takim: o.takim, ust: o.tur === 'ikram' ? 'Üç hafta üst üste kâr' : 'Üç hafta üst üste zarar', baslik: takimAd(o.takim), alt: o.tur === 'ikram' ? `Kasadan ${jt(o.jeton)} jeton ikram 🔥` : `Teselli çayı: ${jt(o.jeton)} jeton 🍵`, damga: o.tur === 'ikram' ? 'İKRAM' : 'TESELLİ', tur: o.tur === 'ikram' ? 'iyi' : 'kotu' });
+  const benim = S.user ? S.kuponlar.filter(k => k.uid === S.user.uid && k.hafta === hs.hafta && k.durum !== 'acik' && k.durum !== 'iade') : []; if (benim.length) { const net = benim.reduce((t, k) => t + k.odeme - k.tutar, 0); P.push({ takim: S.ben.takim, ust: 'Senin haftan', baslik: (net > 0 ? '+' : '') + jt(net) + ' jeton', alt: `${benim.filter(k => k.durum === 'kazandi').length} kupon tuttu, ${benim.filter(k => k.durum === 'kaybetti').length} kupon yattı.`, tur: net >= 0 ? 'iyi' : 'kotu' }); }
+  return P; }
+function torenCiz() { const T = S.toren, el = $('#toren'); if (!T) { el.hidden = true; return; } const p = T.s[T.i], son = T.i === T.s.length - 1; el.hidden = false;
+  el.innerHTML = `<button class="t-kapat" data-is="torenKapat">Geç ›</button><div class="t-ic" key="${T.i}"><div class="t-ust">${esc(p.ust)}</div>${p.takim ? `<div class="t-logo">${logo(p.takim)}</div>` : `<div class="t-ikon">${p.ik || ''}</div>`}<h1>${esc(p.baslik)}</h1><p>${esc(p.alt)}</p>${p.damga ? `<div class="damga vur t-damga ${p.tur === 'iyi' ? 'kazandi' : 'kaybetti'}">${p.damga}</div>` : ''}</div><div class="t-alt">${T.s.map((_, i) => `<i class="${i === T.i ? 'on' : ''}"></i>`).join('')}<span>${son ? 'Kapatmak için dokun' : 'Devam için dokun'}</span></div>`;
+  if (!AZ) setTimeout(() => { if (S.toren !== T || T.s[T.i] !== p) return; if (p.tur === 'iyi') { cal('zar'); konfeti([innerWidth / 2, innerHeight * .42], 36); } }, 380); }
+function torenAc() { const s = torenSayfalar(); if (s.length < 2) return toast('Bu hafta tören yok.'); S.toren = { i: 0, s }; depo.yaz('kiraathane-toren', S.meta.haftaSonu.hafta); torenCiz(); }
+function torenIleri() { if (S.toren.i >= S.toren.s.length - 1) return torenKapat(); S.toren.i++; torenCiz(); }
+function torenKapat() { S.toren = null; FX.innerHTML = ''; torenCiz(); }
+function torenKontrol() { const hs = S.meta?.haftaSonu; if (S.toren || !hs || !(hs.kral || hs.dip || hs.vurgun) || !$('#perde').hidden || animSuruyor) return; if ((depo.al('kiraathane-toren', 0) || 0) >= hs.hafta) return; torenAc(); }
+
+// ---------- bildirim: ligin ortak ntfy kanalı ----------
+function bildir(title, message, tags) { if (!S.ntfy || S.mod === 'demo') return; fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: S.ntfy, title, message, tags, click: location.href.split('#')[0] }) }).catch(() => {}); }
+
+// ---------- olaylar ----------
+const kapat = () => { const p = $('#perde'); p.hidden = true; p.dataset.k = ''; S.detay = null; };
+document.addEventListener('click', async e => {
+  kilit = 0; let ucus = null, eskiTab = S.tab;
+  if (e.target.id === 'perde') { kapat(); return ciz(); }
+  if (e.target.closest('#bar')) { S.detay = null; S.perdeYeni = true; $('#perde').dataset.k = ''; $('#perde').hidden = false; return ciz(); }
+  if (S.toren) { if (e.target.closest('[data-is=torenKapat]')) torenKapat(); else torenIleri(); return; }
+  const t = e.target.closest('[data-o],[data-ac],[data-tab],[data-sil],[data-tut],[data-is],[data-takim],[data-emoji],[data-detay],[data-cik]'); if (!t) return; const d = t.dataset;
+  if (d.o) { const [m, s] = d.o.split('|'), M = mac(m), i = S.slip.findIndex(l => l.m === m);
+    if (i >= 0 && S.slip[i].s === s) S.slip.splice(i, 1);
+    else if (!giseAcik()) return toast('Gişe kapalı. Oranlar sabah yenilenir.');
+    else if (!serbest(M, s)) return toast(M.ozel ? 'Bu seçenek kendi takımın, ona oynayamazsın 🙂' : 'Kendi maçında yalnızca kendine oynayabilirsin 🙂');
+    else { if (i >= 0) S.slip[i].s = s; else if (S.slip.length >= 4) return toast('Bir kuponda en fazla 4 seçim olur.'); else S.slip.push({ m, s }); ucus = orta(t); S.sonSec = d.o; }
+  } else if (d.ac) S.acik[d.ac] = d.v === '1';
+  else if(d.is==='filter'){filterBy=d.key;} else if (d.tab) { filterBy=''; S.tab = d.tab; S.yeni = null; FX.innerHTML = ''; animSuruyor = false; window.scrollTo(0, 0); }
+  else if (d.sil) S.slip = S.slip.filter(l => l.m !== d.sil);
+  else if (d.tut) S.tutar = d.tut === 'hepsi' ? (cuzdan()?.bakiye || 0) : +d.tut;
+  else if(d.takim){pick=d.takim;}
+  else if(d.is==='confirm'&&pick){try{await API.takimSec(+pick);pick='';window.scrollTo(0,0);toast('Hoş geldin! Jetonlar cebinde',1400); S.tab = 'bulten'; } catch (err) { toast(hata(err)); } }
+  else if (d.emoji) { if (!t.classList.contains('ben')) emojiPatla(t, d.emoji); try { await API.tepki(S.detay, d.emoji); } catch (err) { toast(hata(err)); } }
+  else if (d.detay) { if (animSuruyor) return; S.detay = d.detay; $('#perde').dataset.k = ''; $('#perde').hidden = false; }
+  else if (d.is === 'giris') { try { await API.giris(); } catch (err) { toast(hata(err)); } }
+  else if (d.is === 'cikis') { pick='';await API.cikis(); S.slip = []; S.tab = 'bulten'; }
+  else if (d.is === 'kapat') kapat();
+  else if (d.is === 'tekrar') { const b = S.kuponlar.filter(k => k.uid === S.user.uid && (k.durum === 'kazandi' || k.durum === 'kaybetti')).slice(0, 2).map(k => k.id); if (!b.length) return toast('Henüz sonuçlanan kuponun yok.'); depo.yaz('kiraathane-gorulen', (depo.al('kiraathane-gorulen', []) || []).filter(x => !b.includes(x))); filterBy=''; S.tab = 'kuponlar'; window.scrollTo(0, 0); }
+  else if (d.is === 'ses') { SES.acik = !SES.acik; depo.yaz('kiraathane-ses', SES.acik); if (SES.acik) cal('cay'); }
+  else if (d.is === 'kanal') { try { await navigator.clipboard.writeText(S.ntfy); toast('Kanal adı kopyalandı.'); } catch { toast('Kopyalanamadı, elle seç.'); } }
+  else if (d.is === 'geri') { S.geri += 3; API.geri?.(); }
+  else if (d.cik) { const k = S.kuponlar.find(x => x.id === S.detay), uc = S.meta?.ayar?.cikartma ?? 5, c = cuzdan(); if (!k) return; if (c && c.bakiye < uc) return toast('Kasan yetmiyor');
+    try { const kn = orta(t); await API.cikartma(k, d.cik); cal('cay'); if (!AZ) { const b = parca(CIK[d.cik][1], kn[0], kn[1], 'width:54px;height:54px'); b.animate([{ transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${innerWidth / 2 - kn[0]}px),calc(-50% + ${innerHeight * .32 - kn[1]}px)) scale(3.4) rotate(-8deg)`, opacity: 1, offset: .45, easing: 'cubic-bezier(.2,1.4,.4,1)' }, { transform: `translate(calc(-50% + ${innerWidth / 2 - kn[0]}px),calc(-50% + ${innerHeight * .32 - kn[1]}px)) scale(3.1) rotate(4deg)`, opacity: 1, offset: .8 }, { transform: `translate(calc(-50% + ${innerWidth / 2 - kn[0]}px),calc(-50% + ${innerHeight * .2 - kn[1]}px)) scale(.6)`, opacity: 0 }], { duration: 1300, fill: 'both' }).onfinish = () => b.remove();
+        const h = orta($('#kasa')); for (let i = 0; i < uc; i++) ucur('🪙', h, [innerWidth / 2 + (Math.random() - .5) * 60, innerHeight * .32], { sure: 550, gecikme: i * 70, yay: 20, css: 'font-size:18px' }); }
+      bildir(`${takimAd(S.ben.takim)} → ${takimAd(k.takim)} kuponuna çıkartma`, `"${CIK[d.cik][0]}" · ${uc} jeton ${takimAd(k.takim)} kasasına`, ['label']); } catch (err) { toast(hata(err), 4000); } }
+  else if (d.is === 'toren') torenAc();
+  else if (d.is === 'ortak') { const k = S.kuponlar.find(x => x.id === S.detay), tutar = Math.floor(+$('#ortakTutar')?.value || 0), c = cuzdan(), a = S.meta?.ayar || { minKupon: 10 }; if (!k) return;
+    const L = k.bacak.map(b => { const m = mac(b.m); return m && m.durum === 'acik' && m.sel[b.s] ? { m: b.m, s: b.s, o: m.sel[b.s].o, mac: m } : null; });
+    if (L.includes(null)) return toast('Bu kupondaki bahislerden biri kapanmış, ortak olunamıyor.');
+    if (L.some(l => !serbest(l.mac, l.s))) return toast('Bu kuponda kendi maçında rakibine oynamak var, ortak olamazsın 🙂');
+    if (tutar < a.minKupon) return toast(`En az ${a.minKupon} jeton`); if (c && tutar > c.bakiye) return toast('Kasan yetmiyor');
+    try { const id = await API.bas(L.map(l => ({ m: l.m, s: l.s, o: l.o })), tutar, k.kaynak && kokKupon(k) ? k.kaynak : k.id); cal('cay'); toast(`Ortak oldun: ${jt(tutar)} jeton, güncel oran ${o2(carpan(L))} 🤝`, 3500); const el = $('#ortakTutar'); if (el) { const h = orta($('#kasa')), z = orta(el); for (let i = 0; i < 6; i++) ucur('🪙', h, [z[0] + (Math.random() - .5) * 80, z[1] - 60], { sure: 600, gecikme: i * 70, yay: 20, css: 'font-size:18px' }); }
+      bildir(`${takimAd(S.ben.takim)}, ${takimAd(k.takim)} kuponuna ortak oldu 🤝`, `${jt(tutar)} jeton · oran ${o2(carpan(L))}`, ['handshake']); } catch (err) { toast(hata(err), 4000); } }
+  else if (d.is === 'yorum') { const inp = $('#laf'), metin = (inp?.value || '').trim().slice(0, 140); if (!metin) return; const k = S.kuponlar.find(x => x.id === S.detay);
+    try { inp.value = ''; await API.yorum(S.detay, metin); if (k) bildir(`${takimAd(S.ben.takim)} → ${takimAd(k.takim)} kuponuna 💬`, metin, ['speech_balloon']); } catch (err) { inp.value = metin; toast(hata(err)); } }
+  else if (d.is === 'bas') { const L = slipLegs(), tutar = Math.floor(+S.tutar || 0); S.mesgul = true; ciz();
+    try { const id = await API.bas(L.map(l => ({ m: l.m, s: l.s, o: l.o })), tutar); cal('cay'); S.slip = []; kapat(); filterBy=''; S.tab = 'kuponlar'; S.yeni = id; window.scrollTo(0, 0); toast('Kupon cepte. Yatarsa çaylar senden!');
+      bildir(`${takimAd(S.ben.takim)} kupon bastı 🎟️`, `${L.length > 1 ? L.length + "'lü kombine" : 'Tekli'} · oran ${o2(carpan(L))} · ${jt(tutar)} jeton\n` + L.map(l => '• ' + etiket(l.mac, l.s) + (l.mac.ozel ? '' : ' (' + macAdi(l.mac) + ')')).join('\n'), ['tickets']); setTimeout(() => { S.yeni = null; ciz(); }, 1800); }
+    catch (err) { toast(hata(err), 4000); } S.mesgul = false; }
+  ciz(); S.sonSec = null;
+  if (AZ) return;
+  if (ucus && !$('#bar').hidden) ucur('<span class="nokta"></span>', ucus, orta($('#bar')), { sure: 420, yay: 24 }).then(() => zipla($('#bar')));
+  if (S.tab !== eskiTab) { const a = $('#ana'); a.classList.remove('gir'); void a.offsetWidth; a.classList.add('gir'); }
+  const yk = S.yeni && document.querySelector('.kupon.yeni'); // yeni basılan kupon: yazıcıdan çıkar, jetonlar kasadan kupona uçar
+  if (yk && d.is === 'bas') { kilitle(1500); const h = orta($('#kasa')), r = yk.getBoundingClientRect(); for (let i = 0; i < 6; i++) ucur('🪙', h, [r.left + r.width * (.25 + Math.random() * .5), r.top + 40], { sure: 600, gecikme: 250 + i * 70, yay: 20, css: 'font-size:18px' }); }
+});
+document.addEventListener('keydown', e => { if(e.target.matches('[data-detay]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()} if(e.key==='Escape'&&!$('#perde').hidden)$('[data-is=kapat]')?.click(); if (e.key === 'Enter' && e.target.id === 'laf') document.querySelector('[data-is=yorum]')?.click(); });
+document.addEventListener('input', e => { if (e.target.id !== 'tutar') return; S.tutar = e.target.value; const L = slipLegs(), o = $('#olasi'), b = $('.fis .bas'), sr = sorunBul(L);
+  const stake=Math.floor(+S.tutar)||0,bal=cuzdan()?.bakiye||0,pay=Math.floor(stake*carpan(L));
+  if(o){o.innerHTML=jt(pay)+' '+coin;$('#profit').textContent=jt(pay-stake);$('#left').textContent=jt(bal-stake);document.querySelectorAll('[data-tut]').forEach(btn=>btn.setAttribute('aria-pressed',stake===(btn.dataset.tut==='hepsi'?bal:+btn.dataset.tut)));}
+  if (b) { b.disabled = !!sr; b.textContent = sr || 'Kuponu bas'; } });
+const hata = e => /permission|PERMISSION/.test(e?.code + e?.message) ? 'Kasa kabul etmedi: oran değişmiş ya da gişe kapanmış olabilir. Sayfayı yenileyip tekrar dene.' : /popup-closed|cancelled-popup/.test(e?.code || '') ? 'Giriş penceresi kapandı.' : (e?.message || 'Bir şey ters gitti.');
+
+// ---------- demo arka ucu (Firebase bağlanana kadar) ----------
+async function demoKur() {
+  const d = await (await fetch('demo.json?' + Date.now())).json(); S.meta = d.meta; S.maclar = d.maclar; const W = d.meta.hafta;
+  S.meta.haftaSonu = { hafta: W - 1, kupon: 19, odenen: 2310, kral: { takim: 8, net: 412 }, vurgun: { takim: 3, tutar: 50, odeme: 640, secim: 3 }, dip: { takim: 2, net: -300 }, oduller: [{ takim: 12, tur: 'teselli', jeton: 75 }] };
+  let kayit = depo.al('kiraathane-demo2', {}); if (kayit.hafta !== W) kayit = { hafta: W };
+  const yaz = () => depo.yaz('kiraathane-demo2', kayit);
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, nos = Object.keys(d.meta.takimlar).map(Number), simdi = Date.now();
+  const sahte = nos.filter((_, i) => i % 2 === 1).slice(0, 6), isim = ['Emre', 'Can', 'Burak', 'Oğuz', 'Kerem', 'Tolga'], laflar = ['Bu kupon benden önce uyur.', 'Bu mu bankon? Senin kuponu kasaya asmışlar.', 'Bu tutarsa bir hafta sana “hocam” derim.', 'Kasa seni müşteri değil, sponsor sanıyor.', 'Nazar değmesin 🧿'];
+  const normal = d.maclar.filter(m => !m.ozel);
+  const kur = () => { r = 7; S.cuzdanlar = {}; S.kuponlar = []; S.takimlar = {}; S.tepkiler = []; S.yorumlar = []; S.cikartmalar = [];
+    for (const no of sahte) { if (no === kayit.takim) continue; const kar = Math.round((rnd() - .55) * 900), u = 'u' + no;
+      S.cuzdanlar[u] = { takim: no, bakiye: Math.max(0, 1400 + kar), kar, yatan: 600, kazanan: Math.floor(rnd() * 5), kaybeden: Math.floor(rnd() * 6), iflas: kar < -380 ? 1 : 0, seri: Math.round(rnd() * 4 - 2) }; S.takimlar[no] = { ad: isim[sahte.indexOf(no)] };
+      const ms = normal.filter(m => m.a !== no && m.b !== no && m.sel.ms_1).sort(() => rnd() - .5).slice(0, 1 + Math.floor(rnd() * 3));
+      if (ms.length) S.kuponlar.push({ id: 'd' + no, uid: u, takim: no, hafta: W, t: simdi - Math.floor(rnd() * 20) * 3600e3, bacak: ms.map(m => { const s = rnd() < .5 ? 'ms_1' : 'ms_2'; return { m: m.id, s, o: m.sel[s].o }; }), tutar: 50 * (1 + Math.floor(rnd() * 5)), durum: 'acik', odeme: 0 });
+      const gl = normal.filter(m => m.sel.sk_2_6 || m.sel.sk_1_6), g = gl[sahte.indexOf(no) % gl.length], gs = g.sel.sk_2_6 ? 'sk_2_6' : 'sk_1_6', tut = rnd() < .4; // geçen haftadan sonuçlanmış birer kupon
+      S.kuponlar.push({ id: 'e' + no, uid: u, takim: no, hafta: W - 1, t: simdi - (150 + no) * 3600e3, bacak: [{ m: g.id, s: gs, o: g.sel[gs].o }], tutar: 100, durum: tut ? 'kazandi' : 'kaybetti', odeme: tut ? Math.floor(100 * g.sel[gs].o) : 0, sonuc: [tut ? 'K' : 'Y'] }); }
+    { const ilk = S.kuponlar.find(k => k.durum === 'acik'), ort = sahte.find(no => no !== kayit.takim && ilk && 'u' + no !== ilk.uid); if (ilk && ort) S.kuponlar.push({ id: 'o1', uid: 'u' + ort, takim: ort, hafta: W, t: simdi, bacak: ilk.bacak, tutar: 100, durum: 'acik', odeme: 0, kaynak: ilk.id }); }
+    S.kuponlar.forEach((k, i) => { if (k.kaynak) return; sahte.filter(no => 'u' + no !== k.uid && no !== kayit.takim).slice(0, (i * 3) % 4).forEach((no, j) => S.tepkiler.push({ id: k.id + '_u' + no, kupon: k.id, uid: 'u' + no, takim: no, emoji: EMOJI[(i + j) % 3] }));
+      if (i % 3 === 1) S.cikartmalar.push({ id: 'c' + i, kupon: k.id, uid: 'u' + sahte[(i + 2) % 6], takim: sahte[(i + 2) % 6], tur: Object.keys(CIK)[i % 6] });
+      if (i % 2 === 0) S.yorumlar.push({ id: 'y' + i, kupon: k.id, uid: 'u' + sahte[(i + 1) % 6], takim: sahte[(i + 1) % 6], metin: laflar[i % laflar.length], t: k.t + 3600e3 }); });
+    if (kayit.takim) { S.user = { uid: 'ben' }; S.ben = { takim: kayit.takim, ad: 'Sen (demo)' }; S.takimlar[kayit.takim] = { ad: 'Sen' }; S.cuzdanlar.ben = kayit.cuzdan; S.kuponlar.push(...(kayit.kuponlar || [])); S.tepkiler.push(...(kayit.tepkiler || [])); S.yorumlar.push(...(kayit.yorumlar || [])); S.cikartmalar.push(...(kayit.cikartmalar || [])); } else { S.user = S.giris ? { uid: 'ben' } : null; S.ben = null; }
+    S.kuponlar.sort((a, b) => b.hafta - a.hafta || b.t - a.t); };
+  kur();
+  API = { giris: async () => { S.giris = true; kur(); }, cikis: async () => { S.giris = false; kayit = { hafta: W }; yaz(); depo.yaz('kiraathane-gorulen', null); depo.yaz('kiraathane-toren', 0); kur(); },
+    takimSec: async no => { kayit.takim = no; kayit.cuzdan = { takim: no, bakiye: d.meta.ayar.baslangic, kar: 0, yatan: 0, kazanan: 1, kaybeden: 1, iflas: 0, seri: 0 }; kayit.tepkiler = []; kayit.yorumlar = []; kayit.cikartmalar = [];
+      const g = normal.filter(m => m.a !== no && m.b !== no && m.sel.ms_1); // geçen haftadan biri tutmuş biri yatmış iki örnek kupon (animasyonu görmek için)
+      kayit.kuponlar = [{ id: 'g1', uid: 'ben', takim: no, hafta: W - 1, t: simdi - 160 * 3600e3, bacak: [{ m: g[0].id, s: 'ms_1', o: g[0].sel.ms_1.o }], tutar: 100, durum: 'kazandi', odeme: Math.floor(100 * g[0].sel.ms_1.o), sonuc: ['K'] },
+        { id: 'g2', uid: 'ben', takim: no, hafta: W - 1, t: simdi - 170 * 3600e3, bacak: [{ m: g[1].id, s: 'ms_2', o: g[1].sel.ms_2.o }, { m: g[2].id, s: 'ms_1', o: g[2].sel.ms_1.o }], tutar: 150, durum: 'kaybetti', odeme: 0, sonuc: ['K', 'Y'] }];
+      depo.yaz('kiraathane-gorulen', ['g1','g2']); yaz(); kur(); },
+    bas: async (bacak, tutar, kaynak) => { if (tutar > kayit.cuzdan.bakiye) throw new Error('Kasan yetmiyor'); const id = 'b' + Date.now(); kayit.cuzdan.bakiye -= tutar; kayit.cuzdan.yatan += tutar; kayit.kuponlar.unshift({ id, uid: 'ben', takim: kayit.takim, hafta: W, t: Date.now(), bacak, tutar, durum: 'acik', odeme: 0, ...(kaynak ? { kaynak } : {}) }); yaz(); kur(); return id; },
+    tepki: async (kid, emoji) => { const i = kayit.tepkiler.findIndex(x => x.kupon === kid); const ayni = i >= 0 && kayit.tepkiler[i].emoji === emoji; if (i >= 0) kayit.tepkiler.splice(i, 1); if (!ayni) kayit.tepkiler.push({ id: kid + '_ben', kupon: kid, uid: 'ben', takim: kayit.takim, emoji }); yaz(); kur(); },
+    cikartma: async (k, tur) => { const uc = d.meta.ayar.cikartma ?? 5; if (kayit.cuzdan.bakiye < uc) throw new Error('Kasan yetmiyor'); kayit.cuzdan.bakiye -= uc; kayit.cikartmalar.push({ id: 'c' + Date.now(), kupon: k.id, uid: 'ben', takim: kayit.takim, tur }); yaz(); kur(); },
+    yorum: async (kid, metin) => { kayit.yorumlar.push({ id: 'y' + Date.now(), kupon: kid, uid: 'ben', takim: kayit.takim, metin, t: Date.now() }); yaz(); kur(); } };
+  S.hazir = true; ciz();
+}
+
+// ---------- canlı arka uç (Firebase) ----------
+async function canliKur() {
+  const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const [{ initializeApp }, A, F] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
+  const app = initializeApp(CFG), auth = A.getAuth(app), db = F.getFirestore(app), ms = t => t?.toMillis ? t.toMillis() : +t || 0;
+  let dinle = [], haftaDinle = [], anahtar = '';
+  const liste = (ad, hedef, sirala) => F.onSnapshot(F.query(F.collection(db, ad), F.where('hafta', '>=', S.meta.hafta - S.geri)), q => { S[hedef] = q.docs.map(d => ({ id: d.id, ...d.data(), ...(d.data().t !== undefined ? { t: ms(d.data().t) || Date.now() } : {}), ...(d.data().kapanis ? { kapanis: ms(d.data().kapanis) } : {}) })); if (sirala) S[hedef].sort(sirala); ciz(); }, () => {});
+  const haftaAbone = () => { const h = S.meta?.hafta, k = `${h}|${S.geri}|${S.user?.uid || ''}`; if (h == null || k === anahtar) return; anahtar = k; haftaDinle.forEach(u => u()); haftaDinle = [liste('maclar', 'maclar')];
+    if (S.user) haftaDinle.push(liste('kuponlar', 'kuponlar', (a, b) => b.hafta - a.hafta || b.t - a.t), liste('tepkiler', 'tepkiler'), liste('yorumlar', 'yorumlar'), liste('cikartmalar', 'cikartmalar')); };
+  F.onSnapshot(F.doc(db, 'meta/durum'), d => { const m = d.data(); S.meta = m ? { ...m, kapanis: ms(m.kapanis), guncel: ms(m.guncel) } : null; S.hazir = true; haftaAbone(); ciz(); }, e => { S.hazir = true; ciz(); toast('Kasaya bağlanılamadı: ' + e.code); });
+  A.onAuthStateChanged(auth, u => { dinle.forEach(x => x()); dinle = []; S.user = u ? { uid: u.uid, ad: u.displayName || '' } : null; S.ben = null; S.cuzdanlar = {}; S.kuponlar = []; S.tepkiler = []; S.yorumlar = []; S.cikartmalar = []; S.takimlar = {}; S.ntfy = '';
+    if (u) { dinle.push(F.onSnapshot(F.doc(db, 'kullanicilar/' + u.uid), d => { S.ben = d.exists() ? d.data() : null; ciz(); }));
+      dinle.push(F.onSnapshot(F.collection(db, 'cuzdanlar'), q => { S.cuzdanlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }));
+      dinle.push(F.onSnapshot(F.collection(db, 'takimlar'), q => { S.takimlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }));
+      dinle.push(F.onSnapshot(F.doc(db, 'ozel/ayar'), d => { S.ntfy = d.data()?.ntfy || ''; ciz(); }, () => {})); }
+    haftaAbone(); ciz(); });
+  API = { giris: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()), cikis: () => A.signOut(auth), geri: haftaAbone,
+    takimSec: no => { const u = S.user, ad = (u.ad || 'Oyuncu').split(' ')[0].slice(0, 30), b = F.writeBatch(db);
+      b.set(F.doc(db, 'takimlar/' + no), { uid: u.uid, ad }); b.set(F.doc(db, 'kullanicilar/' + u.uid), { takim: no, ad });
+      b.set(F.doc(db, 'cuzdanlar/' + u.uid), { takim: no, bakiye: S.meta.ayar.baslangic, yatan: 0, sonKupon: '', kar: 0, kazanan: 0, kaybeden: 0, iflas: 0, maas: 0, maasHafta: S.meta.hafta }); return b.commit(); },
+    bas: (bacak, tutar, kaynak) => F.runTransaction(db, async tx => { const cr = F.doc(db, 'cuzdanlar/' + S.user.uid), c = (await tx.get(cr)).data(); if (!c || tutar > c.bakiye) throw new Error('Kasan yetmiyor');
+      const kr = F.doc(F.collection(db, 'kuponlar')); tx.set(kr, { uid: S.user.uid, takim: S.ben.takim, hafta: S.meta.hafta, bacak, tutar, durum: 'acik', odeme: 0, t: F.serverTimestamp(), ...(kaynak ? { kaynak } : {}) });
+      tx.update(cr, { bakiye: c.bakiye - tutar, yatan: c.yatan + tutar, sonKupon: kr.id }); return kr.id; }),
+    tepki: (kid, emoji) => { const ref = F.doc(db, 'tepkiler/' + kid + '_' + S.user.uid), k = S.kuponlar.find(x => x.id === kid), eski = S.tepkiler.find(x => x.kupon === kid && x.uid === S.user.uid);
+      return eski?.emoji === emoji ? F.deleteDoc(ref) : F.setDoc(ref, { kupon: kid, uid: S.user.uid, takim: S.ben.takim, hafta: k.hafta, emoji }); },
+    cikartma: (k, tur) => F.runTransaction(db, async tx => { const cr = F.doc(db, 'cuzdanlar/' + S.user.uid), c = (await tx.get(cr)).data(), uc = S.meta.ayar.cikartma; if (!c || c.bakiye < uc) throw new Error('Kasan yetmiyor');
+      const r = F.doc(F.collection(db, 'cikartmalar')); tx.set(r, { kupon: k.id, uid: S.user.uid, takim: S.ben.takim, hafta: k.hafta, tur, alici: k.uid, odendi: false, t: F.serverTimestamp() }); tx.update(cr, { bakiye: c.bakiye - uc, sonCikartma: r.id }); }),
+    yorum: (kid, metin) => F.addDoc(F.collection(db, 'yorumlar'), { kupon: kid, uid: S.user.uid, takim: S.ben.takim, hafta: S.kuponlar.find(x => x.id === kid).hafta, metin, t: F.serverTimestamp() }) };
+}
+ciz(); (S.mod === 'demo' ? demoKur() : canliKur()).catch(e => { S.hazir = true; ciz(); toast('Açılamadı: ' + (e.message || e)); });
+setInterval(() => { if ($('#perde').hidden && !document.hidden) ciz(); }, 60000);
+</script>
+</body>
+</html>

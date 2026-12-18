@@ -1,0 +1,7 @@
+node_modules/
+test/*.png
+test/*.html
+test/snap.json
+*.log
+!state/*.log
+serviceAccount*.json
