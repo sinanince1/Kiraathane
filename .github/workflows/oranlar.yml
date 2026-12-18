@@ -1,8 +1,8 @@
 name: Kıraathane
 on:
   schedule:
-    - cron: '20 8 * * *'   # TR 11:20 — Yahoo günü döndükten sonra: sonuçlar, maaş, yeni oranlar
-    - cron: '15 9 * * *'   # TR 12:15 — ilki gecikir ya da takılırsa (yayınlandıysa atlar)
+    - cron: '0 7 * * *'    # TR 10:00 — gece maçları bitti: sonuçlar, maaş, yeni günün oranları
+    - cron: '0 8 * * *'    # TR 11:00 — ilki gecikir ya da uzayan maç yüzünden yayınlamazsa (yayınlandıysa atlar)
   workflow_dispatch:
     inputs:
       yenile:

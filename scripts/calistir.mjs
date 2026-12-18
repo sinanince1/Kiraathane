@@ -7,7 +7,17 @@ import { bulten } from './bulten.mjs';
 const P = p => new URL('../' + p, import.meta.url), CFG = JSON.parse(fs.readFileSync(P('config.json'), 'utf8'));
 const LOG = [], log = (...a) => { LOG.push(a.join(' ')); console.log(...a); };
 process.on('exit', () => { try { fs.mkdirSync(P('state'), { recursive: true }); fs.writeFileSync(P('state/son-calisma.log'), new Date().toISOString() + '\n' + LOG.join('\n') + '\n'); } catch {} });
-const simdi = new Date(), gun = process.env.GUN || dateIn('America/Los_Angeles', simdi); // Yahoo günü (ABD batı yakası)
+const simdi = new Date();
+// Yahoo günü (ABD batı yakası). TR sabahı ABD'de hâlâ dünün akşamı: o günün maçları bittiyse sıradaki günün oranları açılır.
+let gun = process.env.GUN || dateIn('America/Los_Angeles', simdi);
+if (!process.env.GUN && !process.env.SNAP) {
+  try {
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${gun.replace(/-/g, '')}`);
+    const ev = ((await r.json()).events || []).filter(e => !/postponed|canceled/i.test(e.status?.type?.name || ''));
+    const saat = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(simdi);
+    if (ev.length ? ev.every(e => e.status?.type?.completed) : saat >= 12) gun = addDays(gun, 1);
+  } catch (e) { console.log('Gün kontrolü yapılamadı, ABD tarihi kullanıldı:', e.message); }
+}
 
 let db = null, FV = null, TS = null;
 if (process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIRESTORE_EMULATOR_HOST) {
