@@ -22,9 +22,9 @@ E('tam isabet +50, toplam 18+32+13+31+50', [r.tam, r.toplam], [true, 144]);
 r = kuponPuani({ takim: 12, secim: { '9_4_9': { k: 'ms_2' }, '9_1_3': { k: 'ms_1', sk: 'sk_1_9' } }, ozel: {} }, docs, son, ozR);
 E('yanlış tahmin 0, skor tavanı 50 (5×22=110)', [r.detay['9_4_9'].kp, r.detay['9_1_3'].skp, r.tam], [0, son['9_1_3'].sel.sk_1_9 === 'K' ? 50 : 0, false]);
 r = kuponPuani({ takim: 9, secim: { '9_4_9': { k: 'ms_1' } }, ozel: {} }, docs, son, ozR);
-E('kendi maçında rakibe oynayan puan alamaz', r.detay['9_4_9'].kp, 0);
+E('kendi maçında rakibine oynayan da puan alır', r.detay['9_4_9'].kp, 18);
 r = kuponPuani({ takim: 4, secim: { '9_4_9': { k: 'ms_1', sk: 'sk_2_6' } }, ozel: { '9_oz_i_pts': 'oz_kral_4' } }, docs, son, ozR);
-E('uyumsuz skor puan almaz, kendi takımına özel oynanmaz', [r.detay['9_4_9'].kp, r.detay['9_4_9'].skp, r.detay['9_oz_i_pts'].op], [18, 0, 0]);
+E('uyumsuz skor puan almaz, kendi takımına özel serbest', [r.detay['9_4_9'].kp, r.detay['9_4_9'].skp, r.detay['9_oz_i_pts'].op], [18, 0, 0]); // 4 numara sayıda birinci değil
 console.log('Emülatörde puanlama');
 for (const [id, d] of Object.entries(docs)) await db.doc('maclar/' + id).set({ ...d, durum: 'kapali' });
 await db.doc('kuponlar/9_u1').set({ uid: 'u1', takim: 12, hafta: H, acik: true, secim: { '9_4_9': { k: 'ms_1', sk: 'sk_1_7' }, '9_1_3': { k: 'ms_1' } }, ozel: { '9_oz_i_pts': 'oz_kral_1' } });

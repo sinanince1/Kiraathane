@@ -1,7 +1,7 @@
 rules_version = '2';
 // Kıraathane kuralları. Kasa (GitHub Actions, yönetici anahtarıyla) bu kurallardan muaftır: oranları, sonuçları ve puanları o yazar.
 // Oyuncular yalnızca: (1) bir kez takım seçer, (2) açık haftaya tek kupon doldurur (gişe kapanana kadar değiştirebilir),
-// (3) açılmış kuponlara emoji, yorum ve seviyesinin açtığı çıkartmaları atar.
+// (3) açılmış kuponlara emoji, yorum ve seviyesinin açtığı bir çıkartma atar.
 service cloud.firestore {
   match /databases/{db}/documents {
     function giris() { return request.auth != null; }
@@ -83,13 +83,13 @@ service cloud.firestore {
         && request.resource.data.hafta == kupon(request.resource.data.kupon).hafta;
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
-    // Çıkartma: bedava ama seviyeyle açılır. Kişi başı bir kupona en fazla 3 (kimlik {kupon}_{uid}_{1|2|3}), kendi kuponuna atılmaz.
+    // Çıkartma: bedava ama seviyeyle açılır. Kişi başı bir kupona tek çıkartma (kimlik {kupon}_{uid}), kendi kuponuna atılmaz.
     function esik(tur) { return { 'cay': 0, 'alkis': 0, 'yuru': 100, 'aynen': 100, 'patates': 250, 'el': 250, 'cop': 450, 'terlik': 450, 'nazar': 700, 'yatar': 700, 'kral': 1000, 'ins': 1000 }[tur]; }
     function puanim() { let p = /databases/$(db)/documents/puanlar/$(request.auth.uid); return exists(p) ? get(p).data.toplam : 0; }
     match /cikartmalar/{id} {
       allow read: if giris();
       allow create: if giris()
-        && id in [request.resource.data.kupon + '_' + request.auth.uid + '_1', request.resource.data.kupon + '_' + request.auth.uid + '_2', request.resource.data.kupon + '_' + request.auth.uid + '_3']
+        && id == request.resource.data.kupon + '_' + request.auth.uid
         && request.resource.data.keys().hasOnly(['kupon', 'uid', 'takim', 'hafta', 'tur', 'alici', 't'])
         && request.resource.data.uid == request.auth.uid && request.resource.data.takim == benimTakim()
         && request.resource.data.tur in ['patates', 'cop', 'el', 'ins', 'yuru', 'aynen', 'cay', 'alkis', 'kral', 'yatar', 'terlik', 'nazar']

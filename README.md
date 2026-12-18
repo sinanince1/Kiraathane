@@ -3,11 +3,11 @@
 Yahoo NBA Fantasy ligimizin (36608) haftalık **tahmin oyunu**. Para yok, eksi yok; doğru tahmin puan getirir.
 
 - Gişe **pazar 08.00**'de açılır, pazartesi 10.00'da oranlar son kez güncellenir, haftanın **ilk NBA maçından 5 dk önce** kapanır.
-- Herkes haftada **tek kupon** doldurur: 7 maçın kazananı zorunlu, skor (5-4 … 9-0) ve haftanın iki özeli (bir iyi, bir kötü) isteğe bağlı. Gişe kapanana kadar değiştirilebilir.
+- Herkes haftada **tek kupon** doldurur: 7 maçın tarafı ve skoru (5-4 … 9-0) zorunlu, haftanın iki özeli (bir iyi, bir kötü) isteğe bağlı. Gişe kapanana kadar değiştirilebilir.
 - Puan: kazananı bilmek **10 × oran**, skoru da bilmek **+5 × skor oranı (en fazla 50)**, özeli bilmek **10 × oran**, hepsini bilmek **+50**. Puanı kapanıştaki oran belirler.
-- Kendi maçında yalnızca kendi kazanmana oynanır; özellerde kendi takımın seçilemez.
+- Her maçta taraf ve skor zorunlu; kendi maçında da her tarafa oynanabilir.
 - Kuponlar gişe kapanana kadar **gizli**; kapanınca (salı gecesi) **Kahve**'de hepsi açılır: emoji, yorum, çıkartma.
-- Çıkartmalar bedava ama **seviyeyle açılır** (Çırak 0, Müdavim 100, Tavlacı 250, Okey Ustası 450, Masa Sahibi 700, Kahvehane Ağası 1000). Bir kupona kişi başı en fazla 3.
+- Çıkartmalar bedava ama **seviyeyle açılır** (Çırak 0, Müdavim 100, Tavlacı 250, Okey Ustası 450, Masa Sahibi 700, Kahvehane Ağası 1000). Bir kupona kişi başı bir çıkartma. İlk üç: 💎 elmas, 🥇 altın, 🥈 gümüş.
 - Oranları yapay zekâ uydurmaz: kadrolar ve haftanın takvimiyle hafta **5.000 kez simüle edilir**. Claude yalnızca bülteni yazar.
 - Pazartesi puanlar yazılınca **hafta sonu töreni**: haftanın birincisi, en büyük vurgun, tam isabet, sonuncu.
 - Bildirim (ntfy): gişe açıldı, pazar 20.00 ve pazartesi 18.00 hatırlatma, kuponlar açıldı, hafta puanlandı.
@@ -51,7 +51,7 @@ Yahoo NBA Fantasy ligimizin (36608) haftalık **tahmin oyunu**. Para yok, eksi y
 - Yahoo ligi "Publicly Viewable" kalmalı. Yahoo çok istek görürse ~45 dk engeller (status 999); kasa o gün ikinci denemede toparlar.
 
 ## Test
-`npx firebase emulators:exec --only firestore --project demo-kiraathane "node test/kurallar.mjs"` (44 kural senaryosu) ve aynı şekilde `node test/kasa.mjs` (puan hesabı ve puanlama).
+`npx firebase emulators:exec --only firestore --project demo-kiraathane "node test/kurallar.mjs"` (42 kural senaryosu) ve aynı şekilde `node test/kasa.mjs` (puan hesabı ve puanlama).
 
 Sinan İnce 2026
 

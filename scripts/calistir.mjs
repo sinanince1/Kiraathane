@@ -51,8 +51,7 @@ export function kuponPuani(k, docs, son, ozR) {
   for (const [id, d] of Object.entries(docs)) {
     if (d.ozel || !son[id]) continue; const s = k.secim?.[id] || {}, msVar = ['ms_1', 'ms_x', 'ms_2'].some(x => d.sel?.[x]);
     if (msVar) gereken++;
-    const kendi = d.a === k.takim || d.b === k.takim, benimMs = d.a === k.takim ? 'ms_1' : 'ms_2';
-    const gecerli = s.k && d.sel?.[s.k] && (!kendi || s.k === benimMs); // kendi maçında yalnızca kendi kazanmana
+    const gecerli = s.k && d.sel?.[s.k]; // kendi maçında da her seçenek serbest
     const r = { k: s.k || null, sk: s.sk || null, kp: 0, skp: 0 };
     if (gecerli && son[id].sel[s.k] === 'K') { r.kp = Math.round(PUAN.kazanan * d.sel[s.k].o); bilinen++;
       const skUyum = s.sk && d.sel?.[s.sk] && s.sk.startsWith(s.k === 'ms_1' ? 'sk_1_' : 'sk_2_');
@@ -61,7 +60,7 @@ export function kuponPuani(k, docs, son, ozR) {
   }
   for (const [id, d] of Object.entries(docs)) {
     if (!d.ozel || !ozR[id]) continue; const s = k.ozel?.[id]; if (!s) continue;
-    const v = d.sel?.[s], gecerli = v && v.y !== k.takim, r = { s, op: 0 };
+    const v = d.sel?.[s], gecerli = !!v, r = { s, op: 0 };
     if (gecerli && ozR[id][s] === 'K') r.op = Math.round(PUAN.ozel * v.o);
     detay[id] = r; toplam += r.op;
   }
