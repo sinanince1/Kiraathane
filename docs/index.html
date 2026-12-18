@@ -969,15 +969,16 @@ async function canliKur() {
   const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
   const [{ initializeApp }, A, F] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
   const app = initializeApp(CFG), auth = A.getAuth(app), db = F.getFirestore(app), ms = t => t?.toMillis ? t.toMillis() : +t || 0;
+  const dinlemeHata = (ad, e) => { console.error('Dinleme hatası', ad, e); toast(`Canlı bağlantı koptu (${ad}: ${e.code || e.message}). Sayfayı yenile.`, 6000); };
   let dinle = [], haftaDinle = [], anahtar = '';
-  const liste = (ad, hedef, sirala) => F.onSnapshot(F.query(F.collection(db, ad), F.where('hafta', '>=', S.meta.hafta - S.geri)), q => { S[hedef] = q.docs.map(d => ({ id: d.id, ...d.data(), ...(d.data().t !== undefined ? { t: ms(d.data().t) || Date.now() } : {}), ...(d.data().kapanis ? { kapanis: ms(d.data().kapanis) } : {}) })); if (sirala) S[hedef].sort(sirala); ciz(); }, () => {});
+  const liste = (ad, hedef, sirala) => F.onSnapshot(F.query(F.collection(db, ad), F.where('hafta', '>=', S.meta.hafta - S.geri)), q => { S[hedef] = q.docs.map(d => ({ id: d.id, ...d.data(), ...(d.data().t !== undefined ? { t: ms(d.data().t) || Date.now() } : {}), ...(d.data().kapanis ? { kapanis: ms(d.data().kapanis) } : {}) })); if (sirala) S[hedef].sort(sirala); ciz(); }, e => dinlemeHata(ad, e));
   const haftaAbone = () => { const h = S.meta?.hafta, k = `${h}|${S.geri}|${S.user?.uid || ''}`; if (h == null || k === anahtar) return; anahtar = k; haftaDinle.forEach(u => u()); haftaDinle = [liste('maclar', 'maclar')];
     if (S.user) haftaDinle.push(liste('kuponlar', 'kuponlar', (a, b) => b.hafta - a.hafta || b.t - a.t), liste('tepkiler', 'tepkiler'), liste('yorumlar', 'yorumlar'), liste('cikartmalar', 'cikartmalar')); };
   F.onSnapshot(F.doc(db, 'meta/durum'), d => { const m = d.data(); S.meta = m ? { ...m, kapanis: ms(m.kapanis), guncel: ms(m.guncel) } : null; S.hazir = true; haftaAbone(); ciz(); }, e => { S.hazir = true; ciz(); toast('Kasaya bağlanılamadı: ' + e.code); });
   A.onAuthStateChanged(auth, u => { dinle.forEach(x => x()); dinle = []; S.user = u ? { uid: u.uid, ad: u.displayName || '' } : null; S.ben = null; S.cuzdanlar = {}; S.kuponlar = []; S.tepkiler = []; S.yorumlar = []; S.cikartmalar = []; S.takimlar = {}; S.ntfy = '';
-    if (u) { dinle.push(F.onSnapshot(F.doc(db, 'kullanicilar/' + u.uid), d => { S.ben = d.exists() ? d.data() : null; ciz(); }));
-      dinle.push(F.onSnapshot(F.collection(db, 'cuzdanlar'), q => { S.cuzdanlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }));
-      dinle.push(F.onSnapshot(F.collection(db, 'takimlar'), q => { S.takimlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }));
+    if (u) { dinle.push(F.onSnapshot(F.doc(db, 'kullanicilar/' + u.uid), d => { S.ben = d.exists() ? d.data() : null; ciz(); }, e => dinlemeHata('kullanicilar', e)));
+      dinle.push(F.onSnapshot(F.collection(db, 'cuzdanlar'), q => { S.cuzdanlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }, e => dinlemeHata('cuzdanlar', e)));
+      dinle.push(F.onSnapshot(F.collection(db, 'takimlar'), q => { S.takimlar = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); ciz(); }, e => dinlemeHata('takimlar', e)));
       dinle.push(F.onSnapshot(F.doc(db, 'ozel/ayar'), d => { S.ntfy = d.data()?.ntfy || ''; ciz(); }, () => {})); }
     haftaAbone(); ciz(); });
   API = { giris: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()), cikis: () => A.signOut(auth), geri: haftaAbone,
