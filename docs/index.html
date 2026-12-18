@@ -108,6 +108,15 @@ ul.kural{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--dim)}ul.k
 .emojiler{display:flex;gap:6px;margin:10px 0}.emojiler button{flex:1;border:2px solid #b9a988;border-radius:12px;padding:6px 0;font-size:20px;line-height:1.1;font-family:system-ui}
 .emojiler button small{display:block;font-size:11px;font-weight:700;color:#6b5a44;min-height:14px}.emojiler button.ben{background:var(--gold);border-color:#a8801f}
 .kimler{font:500 12px system-ui,sans-serif;color:#6b5a44;margin-bottom:6px}
+.masa{font-family:system-ui,sans-serif;margin:4px 0 10px;border:2px dashed #cdbf9f;border-radius:12px;padding:6px 10px}
+.masa-b{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#8a7656;padding:2px 0 4px}
+.masa-s{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #ddd0b2;font-size:14px;font-weight:600;color:#2b2116}
+.masa-b+.masa-s{border-top:0}.masa-s .lg{margin:0;width:26px;height:26px}.masa-s .ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.masa-s .ad small{font-weight:700;font-size:10px;letter-spacing:1px;color:#8a3a22;margin-left:5px;text-transform:uppercase}
+.masa-s.ben{background:#e7b84b2e;margin:0 -10px;padding-inline:10px;border-radius:8px}
+.masa-e{display:flex;align-items:center;gap:4px;flex:none}.masa-e>b{font-size:24px;line-height:1}
+.masa-e i{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;font-style:normal}.masa-e i svg{width:28px;height:28px}
+.masa-e i small{position:absolute;right:-4px;bottom:-3px;font-size:10px;font-weight:800;background:#2b2116;color:#f6eeda;border-radius:8px;padding:0 4px}
 .yorum-l{font-family:system-ui,sans-serif;font-size:14px;padding:7px 0;border-top:1px dashed #cdbf9f}.yorum-l b{display:block;font-size:12px;color:#8a3a22}.yorum-l small{color:#9a8a6c;font-weight:500;margin-left:6px}
 .yaz{display:flex;gap:6px;margin-top:10px}.yaz input{flex:1;min-width:0;font:15px system-ui,sans-serif;padding:10px;border:2px solid #b9a988;border-radius:10px;background:#fffaf0;color:#2b2116}.yaz button{background:var(--tea);color:#fff;border-radius:10px;padding:0 14px;font:700 14px system-ui}
 .serit{background:var(--paper);color:#2b2116;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.serit b{font-family:Georgia,serif;font-size:15px}
@@ -846,12 +855,18 @@ function detayCiz() {
     p.innerHTML = `<div class="fis cik"><div id="detayIc"></div>${ortakOlur ? `<div class="yaz ortak"><input id="ortakTutar" type="number" inputmode="numeric" min="1" step="1" placeholder="Jeton" value="50"><button data-is="ortak">🤝 Sen de bas</button></div>` : ''}<div class="yaz"><input id="laf" maxlength="140" placeholder="İki laf çak…" autocomplete="off"><button data-is="yorum">Gönder</button></div><button class="ikincil" style="border-color:#b9a988" data-is="kapat">Kapat</button></div>`; }
   const t = S.tepkiler.filter(x => x.kupon === k.id), y = S.yorumlar.filter(x => x.kupon === k.id).sort((a, b) => a.t - b.t), benim = t.find(x => x.uid === S.user.uid)?.emoji;
   const showStickers=p.querySelector('.stickers')?.open??true;
-  $('#detayIc').innerHTML = kuponKart(k, { laf: false, tik: false }) + `<div class="emojiler">${EMOJI.map(e => `<button class="${benim === e ? 'ben' : ''}" data-emoji="${e}">${e}<small>${t.filter(x => x.emoji === e).length || ''}</small></button>`).join('')}</div>`
+  $('#detayIc').innerHTML = kuponKart(k, { laf: false, tik: false }) + `<div class="emojiler">${EMOJI.map(e => `<button class="${benim === e ? 'ben' : ''}" data-emoji="${e}">${e}<small>${t.filter(x => x.emoji === e).length || ''}</small></button>`).join('')}</div>` + masaListesi(k, t)
     + (k.uid !== S.user.uid ? `<details class="stickers" ${showStickers?"open":""}><summary class="cik-b">Çıkartma at · Tanesi ${S.meta?.ayar?.cikartma ?? 5} jeton <small>Jeton kupon sahibine gider.</small></summary><div class="ciklar">${Object.entries(CIK).map(([key, [ad, svg]]) => `<button data-cik="${key}">${svg}<small>${ad}</small></button>`).join('')}</div></details>` : '')
-    + (S.cikartmalar.some(x => x.kupon === k.id) ? `<div class="kimler">${Object.keys(tumCikartmalar).filter(c => S.cikartmalar.some(x => x.kupon === k.id && x.tur === c)).map(c => `<b>${tumCikartmalar[c][0]}:</b> ${S.cikartmalar.filter(x => x.kupon === k.id && x.tur === c).map(x => esc(takimAd(x.takim))).join(', ')}`).join(' · ')}</div>` : '')
-    + (t.length ? `<div class="kimler">${EMOJI.filter(e => t.some(x => x.emoji === e)).map(e => `${e} ${t.filter(x => x.emoji === e).map(x => esc(takimAd(x.takim))).join(', ')}`).join(' · ')}</div>` : '')
     + (y.map(x => `<div class="yorum-l"><b>${esc(takimAd(x.takim))}<small>${zaman(x.t)}</small></b>${esc(x.metin)}</div>`).join('') || `<div class="yorum-l" style="color:#9a8a6c">Masa sessiz. İlk lafı sen çak.</div>`);
 }
+
+// Kuponun altında: kim hangi emojiyi ve çıkartmayı attı (kişi başına tek satır, sen en üstte)
+function masaListesi(k, t) { const m = new Map(), kisi = (takim, uid) => m.get(takim) || m.set(takim, { takim, uid, e: null, c: {} }).get(takim);
+  t.forEach(x => { kisi(x.takim, x.uid).e = x.emoji; });
+  S.cikartmalar.filter(x => x.kupon === k.id).forEach(x => { const r = kisi(x.takim, x.uid); r.c[x.tur] = (r.c[x.tur] || 0) + 1; });
+  if (!m.size) return ''; const L = [...m.values()].sort((a, b) => (b.uid === S.user.uid) - (a.uid === S.user.uid));
+  return `<div class="masa"><div class="masa-b">Kim ne attı</div>${L.map(r => { const ben = r.uid === S.user.uid;
+    return `<div class="masa-s ${ben ? 'ben' : ''}">${logo(r.takim)}<span class="ad">${esc(takimAd(r.takim))}${ben ? '<small>sen</small>' : ''}</span><span class="masa-e">${Object.entries(r.c).map(([c, n]) => tumCikartmalar[c] ? `<i title="${esc(tumCikartmalar[c][0])}">${tumCikartmalar[c][1]}${n > 1 ? `<small>×${n}</small>` : ''}</i>` : '').join('')}${r.e ? `<b>${r.e}</b>` : ''}</span></div>`; }).join('')}</div>`; }
 
 // ---------- hafta sonu töreni: pazartesi ilk açılışta bir kez ----------
 function torenSayfalar() { const hs = S.meta?.haftaSonu; if (!hs) return []; const P = [{ ik: '🫖', ust: `Hafta ${hs.hafta}`, baslik: 'Hesap kapandı', alt: hs.kupon != null ? `${hs.kupon} kupon sonuçlandı, kasadan ${jt(hs.odenen || 0)} jeton çıktı.` : 'Kuponlar sonuçlandı.' }];
