@@ -49,16 +49,23 @@ export const skor = k => [k.filter(x => x > 0).length, k.filter(x => x < 0).leng
 const oran = (p, marj, tavan) => Math.max(1.01, Math.min(tavan, Math.round(100 / (p * marj)) / 100));
 // Skor bahsi: kazananın aldığı kategori sayısı (5 = 5-4, 6 = 6-3 ... 9 = 9-0). Eşit kategori varsa da kazananın aldığı sayıya bakılır; 5'ten azı 5 sayılır.
 export const skorKova = w => Math.min(9, Math.max(5, w));
-// Haftanın özel bahsi: her hafta TEK bir "kötü" bahis (dalga geçmek için). Kimse kendi takımına oynayamaz.
+// Haftanın özelleri: her hafta bir "iyi" bir "kötü" bahis, haftaya göre döner. Kimse kendi takımına oynayamaz.
 // [başlık, birim, yön, değer(toplamlar)]  toplamlar: [fgm,fga,ftm,fta,3pm,pts,reb,ast,st,blk,to]
 const oranD = (m, a) => a > 0 ? m / a : 0;
 export const KOTU = {
   blk: ['En az blok yapan takım kim olur?', 'blok', 'min', t => t[9]], fg: ['En kötü şut yüzdesi (FG%) kimde olur?', '', 'min', t => oranD(t[0], t[1])], to: ['En çok top kaybını kim yapar?', 'top kaybı', 'max', t => t[10]],
   pts: ['En az sayı atan takım kim olur?', 'sayı', 'min', t => t[5]], ft: ['En kötü serbest atış yüzdesi (FT%) kimde olur?', '', 'min', t => oranD(t[2], t[3])], ast: ['En az asist yapan takım kim olur?', 'asist', 'min', t => t[7]],
   tpm: ['En az üçlük atan takım kim olur?', 'üçlük', 'min', t => t[4]], reb: ['En az ribaund alan takım kim olur?', 'ribaund', 'min', t => t[6]], st: ['En az top çalan takım kim olur?', 'top çalma', 'min', t => t[8]] };
-const KOTU_SIRA = Object.keys(KOTU);
+// Haftanın iyi bahsi: aynı istatistiklerin "en iyisi". Sıra KOTU ile aynı; seçimde 4 kaydırıldığı için iyi ve kötü hiç aynı istatistik olmaz.
+export const IYI = {
+  i_blk: ['En çok blok yapan takım kim olur?', 'blok', 'max', t => t[9]], i_fg: ['En iyi şut yüzdesi (FG%) kimde olur?', '', 'max', t => oranD(t[0], t[1])], i_to: ['En az top kaybını kim yapar?', 'top kaybı', 'min', t => t[10]],
+  i_pts: ['En çok sayıyı kim atar?', 'sayı', 'max', t => t[5]], i_ft: ['En iyi serbest atış yüzdesi (FT%) kimde olur?', '', 'max', t => oranD(t[2], t[3])], i_ast: ['En çok asisti kim yapar?', 'asist', 'max', t => t[7]],
+  i_tpm: ['En çok üçlüğü kim atar?', 'üçlük', 'max', t => t[4]], i_reb: ['En çok ribaundu kim alır?', 'ribaund', 'max', t => t[6]], i_st: ['En çok top çalan takım kim olur?', 'top çalma', 'max', t => t[8]] };
+export const OZEL = { ...KOTU, ...IYI };
+const KOTU_SIRA = Object.keys(KOTU), IYI_SIRA = Object.keys(IYI);
 export const ozelSecim = hafta => KOTU_SIRA[hafta % KOTU_SIRA.length];
-const yuvar = (k, v) => k === 'fg' || k === 'ft' ? Math.round(v * 1000) / 1000 : v;
+export const iyiSecim = hafta => IYI_SIRA[(hafta + 4) % IYI_SIRA.length];
+const yuvar = (k, v) => /(^|_)(fg|ft)$/.test(k) ? Math.round(v * 1000) / 1000 : v;
 
 // gecen: { takımNo: [11'lik toplam] } geçen haftanın kesin toplamları (özel bahislerde "Geçen hafta ..." bilgisi için)
 export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor = 1.10, marjOzel = 1.10, gecen = {} } = {}) {
@@ -66,14 +73,16 @@ export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor 
   const gunler = Object.keys(snap.takvim).sort(), M = snap.maclar, n = M.length;
   const pl = M.map(mc => [plan(snap.takimlar[mc.a], gunler, snap.takvim), plan(snap.takimlar[mc.b], gunler, snap.takvim)]);
   const T = M.map(() => [new Array(11), new Array(11)]), A = M.map(() => ({ ms: [0, 0, 0], sk: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], ort: [new Array(11).fill(0), new Array(11).fill(0)] }));
-  const kat = ozelSecim(snap.hafta), [ozBaslik, ozBirim, ozYon, ozDeger] = KOTU[kat], takimNo = M.flatMap(mc => [mc.a, mc.b]), dip = Object.fromEntries(takimNo.map(no => [no, 0])), isaret = ozYon === 'min' ? -1 : 1;
+  const takimNo = M.flatMap(mc => [mc.a, mc.b]);
+  const OZ = [[iyiSecim(snap.hafta), 'iyi'], [ozelSecim(snap.hafta), 'kotu']].map(([kat, tur]) => { const [baslik, birim, yon, deger] = OZEL[kat];
+    return { kat, tur, baslik, birim, yon, deger, isaret: yon === 'min' ? -1 : 1, dip: Object.fromEntries(takimNo.map(no => [no, 0])) }; });
   for (let i = 0; i < sim; i++) {
     for (let j = 0; j < n; j++) { const mc = M[j], [ta, tb] = T[j], a = A[j];
       ornek(pl[j][0], mc.sa, ta); ornek(pl[j][1], mc.sb, tb);
       const [w, l] = skor(kiyas(ta, tb)); a.ms[w > l ? 0 : w < l ? 2 : 1]++; if (w > l) a.sk[0][skorKova(w) - 5]++; else if (l > w) a.sk[1][skorKova(l) - 5]++;
       for (let c = 0; c < 11; c++) { a.ort[0][c] += ta[c] / sim; a.ort[1][c] += tb[c] / sim; } }
-    let uc = -Infinity; const dg = M.map((_, j) => [isaret * ozDeger(T[j][0]), isaret * ozDeger(T[j][1])]); for (const d of dg) uc = Math.max(uc, d[0], d[1]); // en kötü değer (eşitlikte hepsi)
-    for (let j = 0; j < n; j++) { if (dg[j][0] === uc) dip[M[j].a]++; if (dg[j][1] === uc) dip[M[j].b]++; }
+    for (const oz of OZ) { let uc = -Infinity; const dg = M.map((_, j) => [oz.isaret * oz.deger(T[j][0]), oz.isaret * oz.deger(T[j][1])]); for (const d of dg) uc = Math.max(uc, d[0], d[1]); // uçtaki değer (eşitlikte hepsi)
+      for (let j = 0; j < n; j++) { if (dg[j][0] === uc) oz.dip[M[j].a]++; if (dg[j][1] === uc) oz.dip[M[j].b]++; } }
   }
   const out = M.map((mc, j) => { const a = A[j], sel = {}, P = { ms: a.ms.map(x => x / sim) };
     // Maç sonucu: 1 / berabere / 2
@@ -82,13 +91,14 @@ export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor 
     [mc.a, mc.b].forEach((t, y) => a.sk[y].forEach((c, x) => { const p = c / sim; if (p >= 0.01 && p < 0.95) sel[`sk_${y + 1}_${x + 5}`] = { o: oran(p, marjSkor, 60), t }; }));
     return { a: mc.a, b: mc.b, sa: mc.sa, sb: mc.sb, P, sel, kalan: [pl[j][0].length, pl[j][1].length], bek: a.ort.map(o => o.map(x => Math.round(x * 10) / 10)) }; });
   const simdi = Object.fromEntries(M.flatMap(mc => [[mc.a, mc.sa], [mc.b, mc.sb]]));
-  const z = { kat, baslik: ozBaslik, birim: ozBirim, yon: ozYon, sel: {}, sec: [], ad: {}, gecen: {}, simdi: {} }, sirali = Object.entries(dip).map(([no, c]) => [+no, c / sim]).sort((p, q) => q[1] - p[1]);
-  if (sirali[0][1] < 0.95) for (const [no, pp] of sirali.filter(q => q[1] >= 0.02).slice(0, 8)) { const key = `oz_kral_${no}`; z.sel[key] = { o: oran(pp, marjOzel, 40), t: 0, y: no }; z.sec.push(key); z.ad[key] = snap.takimlar[no].ad; if (gecen[no]) z.gecen[key] = yuvar(kat, ozDeger(gecen[no])); z.simdi[key] = yuvar(kat, ozDeger(simdi[no])); }
-  return { maclar: out, ozel: [z] };
+  const ozel = OZ.map(oz => { const { kat, tur, baslik, birim, yon, deger } = oz, z = { kat, tur, baslik, birim, yon, sel: {}, sec: [], ad: {}, gecen: {}, simdi: {} }, sirali = Object.entries(oz.dip).map(([no, c]) => [+no, c / sim]).sort((p, q) => q[1] - p[1]);
+    if (sirali[0][1] < 0.95) for (const [no, pp] of sirali.filter(q => q[1] >= 0.02).slice(0, 8)) { const key = `oz_kral_${no}`; z.sel[key] = { o: oran(pp, marjOzel, 40), t: 0, y: no }; z.sec.push(key); z.ad[key] = snap.takimlar[no].ad; if (gecen[no]) z.gecen[key] = yuvar(kat, deger(gecen[no])); z.simdi[key] = yuvar(kat, deger(simdi[no])); }
+    return z; });
+  return { maclar: out, ozel };
 }
-// Özel bahsin sonucu: o kategoride haftanın en yüksek toplamı (eşitlikte hepsi kazanır)
+// Özel bahsin sonucu: o kategoride haftanın uçtaki toplamı (eşitlikte hepsi kazanır)
 export function ozelSonuc(ozelDoc, maclar) {
-  const [, , yon, deger] = KOTU[ozelDoc.kat], is = yon === 'min' ? -1 : 1, top = {}, r = {}; for (const m of maclar) { top[m.a] = is * deger(m.sa); top[m.b] = is * deger(m.sb); }
+  const [, , yon, deger] = OZEL[ozelDoc.kat], is = yon === 'min' ? -1 : 1, top = {}, r = {}; for (const m of maclar) { top[m.a] = is * deger(m.sa); top[m.b] = is * deger(m.sb); }
   const uc = Math.max(...Object.values(top)); for (const key of ozelDoc.sec || []) r[key] = top[+key.split('_')[2]] === uc ? 'K' : 'Y';
   return r;
 }

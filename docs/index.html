@@ -162,6 +162,8 @@ code.kanal{display:block;background:#0006;border-radius:8px;padding:8px;margin-t
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .mac.benim{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 18px #0006}
 .ozelk{background:linear-gradient(#3b2f17,#2a2212);border:2px dashed var(--gold)}
+.ozelk h4 .oztur{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:8px;margin-right:7px;vertical-align:2px;background:#e7b84b;color:#2a1d08}.ozelk.kotu h4 .oztur{background:#c8442f;color:#fff3e6}
+.special .ozelk+.ozelk{margin-top:2px;border-top:1px dashed #e8bd6a55}
 .skb{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:8px}.skb .o{min-height:40px;padding:5px}.skb .o b{font-size:15px}
 .lm{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:start;padding:8px 0;border-top:1px dashed #cdbf9f;font-family:system-ui,sans-serif}
 .lm .t{font-weight:600;font-size:13.5px;line-height:1.2;color:#6b5a44;overflow-wrap:anywhere}.lm .t.b{text-align:right}.lm .t.sec{color:#2b2116;font-weight:800}
@@ -665,9 +667,11 @@ function macKart(m) {
     if (!bit) h += `<div class="not">Kalan oyuncu maçı: ${m.kalan?.[0] ?? '?'} – ${m.kalan?.[1] ?? '?'}</div>`; }
   return h + '</div>';
 }
-const ozDeger = (m, v) => m.kat === 'fg' || m.kat === 'ft' ? '%' + (v * 100).toFixed(1).replace('.', ',') : v + (m.birim ? ' ' + m.birim : '');
-function ozelKart(m) { // haftanın tek "kötü" bahsi: takım adının altında geçen haftaki ve bu haftaki değeri
-  return `<div class="kart ozelk"><div class="not">${m.kat==='st'?'<b>Kim savunmayı tribünden izliyor?</b> ':''}Haftalık toplam sayılır. Kendi takımına oynayamazsın. Eşitlikte hepsi kazanır.</div><div class="cips">${m.sec.map(k => oBtn(m, k, m.ad[k], 'oz', (m.gecen?.[k] != null ? `Geçen hafta ${ozDeger(m, m.gecen[k])}` : '') + '|' + (m.simdi?.[k] != null ? `Şu an ${ozDeger(m, m.simdi[k])}` : ''))).join('')}</div></div>`;
+const ozDeger = (m, v) => /(^|_)(fg|ft)$/.test(m.kat) ? '%' + (v * 100).toFixed(1).replace('.', ',') : v + (m.birim ? ' ' + m.birim : '');
+const ozTur = m => m.tur === 'iyi' || /^i_/.test(m.kat) ? 'iyi' : 'kotu';
+function ozelKart(m) { // haftanın iyi ve kötü bahsi: takım adının altında geçen haftaki ve bu haftaki değeri
+  const iyi = ozTur(m) === 'iyi';
+  return `<div class="kart ozelk ${iyi ? 'iyi' : 'kotu'}"><h4><span class="oztur">${iyi ? '😇 İYİ' : '🤡 KÖTÜ'}</span>${esc(m.an)}</h4><div class="not">${m.kat==='st'?'<b>Kim savunmayı tribünden izliyor?</b> ':''}Haftalık toplam sayılır. Kendi takımına oynayamazsın. Eşitlikte hepsi kazanır.</div><div class="cips">${m.sec.map(k => oBtn(m, k, m.ad[k], 'oz', (m.gecen?.[k] != null ? `Geçen hafta ${ozDeger(m, m.gecen[k])}` : '') + '|' + (m.simdi?.[k] != null ? `Şu an ${ozDeger(m, m.simdi[k])}` : ''))).join('')}</div></div>`;
 }
 function vBulten() {
   if (!S.meta) return `<div class="bos">Tahta henüz yazılmadı. Kasa ilk çalışmasını yapınca oranlar burada olacak.</div>`;
@@ -676,9 +680,9 @@ function vBulten() {
   let h = `<div class="gise ${acik ? '' : 'kapali'}"><i></i><span>${S.mod === 'demo' ? 'Gişe açık' : acik ? `Gişe açık · ${bugun ? 'bugün' : kap.toLocaleDateString('tr-TR', { weekday: 'long' })} ${saat}'e kadar` : eski ? 'Gişe kapalı · oranlar güncellenemedi, kasaya haber ver' : 'Gişe kapalı · maçlar oynanıyor, oranlar sabah yenilenir'}</span><span style="margin-left:auto">Hafta ${S.meta.hafta}</span></div>`;
   if(B.giris)h+=`<details class="news" ${newsOpen?'open':''}><summary>${icon('kahve')}<span><b>Çaycı ne diyor?</b><small>${esc(B.giris)}</small></span>${icon('down',18)}</summary><p>${esc(B.giris)}</p><i>${esc(B.kapanis||'')}</i></details>`;
   const hafta = S.maclar.filter(m => m.hafta === S.meta.hafta && !m.ozel).sort((x, y) => (y.a === ben || y.b === ben) - (x.a === ben || x.b === ben) || x.a - y.a);
-  const oz = S.maclar.filter(m => m.hafta === S.meta.hafta && m.ozel && m.durum === 'acik' && m.sec?.length);
+  const oz = S.maclar.filter(m => m.hafta === S.meta.hafta && m.ozel && m.durum === 'acik' && m.sec?.length).sort((x, y) => (ozTur(x) === 'iyi' ? 0 : 1) - (ozTur(y) === 'iyi' ? 0 : 1));
   const bm = hafta[0] && (hafta[0].a === ben || hafta[0].b === ben) ? hafta.shift() : null; // önce kendi maçımız, sonra özel bahisler, sonra diğer maçlar
-  h+=(bm?macKart(bm):'')+(oz.length?`<details class="special" ${specialOpen?'open':''}><summary><span class="medal">${icon('lig',24)}</span><span class="question"><small>HAFTANIN ÖZELİ</small>${esc(oz[0].an)}</span> ${icon('down',18)}</summary>${oz.map(ozelKart).join('')}</details>`:'')+hafta.map(macKart).join('');
+  h+=(bm?macKart(bm):'')+(oz.length?`<details class="special" ${specialOpen?'open':''}><summary><span class="medal">${icon('lig',24)}</span><span class="question"><small>${oz.length > 1 ? 'HAFTANIN ÖZELLERİ' : 'HAFTANIN ÖZELİ'}</small>${oz.length > 1 ? 'Bir iyi, bir kötü: kim parlar, kim batar?' : esc(oz[0].an)}</span> ${icon('down',18)}</summary>${oz.map(ozelKart).join('')}</details>`:'')+hafta.map(macKart).join('');
   if (!S.maclar.some(m => m.hafta === S.meta.hafta && !m.ozel)) h += `<div class="bos">Bu hafta maç yok.</div>`;
   const onceki = S.maclar.filter(m => m.hafta === S.meta.hafta - 1 && m.durum === 'bitti' && !m.ozel);
   if (onceki.length) h += `<h3>Geçen hafta</h3>` + onceki.map(macKart).join('');
