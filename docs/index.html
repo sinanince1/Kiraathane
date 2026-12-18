@@ -162,6 +162,7 @@ code.kanal{display:block;background:#0006;border-radius:8px;padding:8px;margin-t
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .mac.benim{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 18px #0006}
 .ozelk{background:linear-gradient(#3b2f17,#2a2212);border:2px dashed var(--gold)}
+.ozelk .diger{margin-top:4px}.ozelk .diger summary{list-style:none;cursor:pointer;text-align:center;font-size:12.5px;font-weight:700;color:var(--gold);padding:8px 0 4px}.ozelk .diger summary::-webkit-details-marker{display:none}.ozelk .diger summary:after{content:' ▾'}.ozelk .diger[open] summary:after{content:' ▴'}.ozelk .diger summary small{display:block;font-weight:500;font-size:11px;color:#c9b88f;opacity:.8}.ozelk .diger .cips .o{opacity:.82}
 .ozelk h4 .oztur{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:8px;margin-right:7px;vertical-align:2px;background:#e7b84b;color:#2a1d08}.ozelk.kotu h4 .oztur{background:#c8442f;color:#fff3e6}
 .special .ozelk+.ozelk{margin-top:2px;border-top:1px dashed #e8bd6a55}
 .skb{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:8px}.skb .o{min-height:40px;padding:5px}.skb .o b{font-size:15px}
@@ -668,10 +669,12 @@ function macKart(m) {
   return h + '</div>';
 }
 const ozDeger = (m, v) => /(^|_)(fg|ft)$/.test(m.kat) ? '%' + (v * 100).toFixed(1).replace('.', ',') : v + (m.birim ? ' ' + m.birim : '');
+const digerAcik = {};
+const ozCips = (m, keys) => keys.length ? `<div class="cips">${keys.map(k => oBtn(m, k, m.ad[k], 'oz', (m.gecen?.[k] != null ? `Geçen hafta ${ozDeger(m, m.gecen[k])}` : '') + '|' + (m.simdi?.[k] != null ? `Şu an ${ozDeger(m, m.simdi[k])}` : ''))).join('')}</div>` : '';
 const ozTur = m => m.tur === 'iyi' || /^i_/.test(m.kat) ? 'iyi' : 'kotu';
 function ozelKart(m) { // haftanın iyi ve kötü bahsi: takım adının altında geçen haftaki ve bu haftaki değeri
-  const iyi = ozTur(m) === 'iyi';
-  return `<div class="kart ozelk ${iyi ? 'iyi' : 'kotu'}"><h4><span class="oztur">${iyi ? '😇 İYİ' : '🤡 KÖTÜ'}</span>${esc(m.an)}</h4><div class="not">${m.kat==='st'?'<b>Kim savunmayı tribünden izliyor?</b> ':''}Haftalık toplam sayılır. Kendi takımına oynayamazsın. Eşitlikte hepsi kazanır.</div><div class="cips">${m.sec.map(k => oBtn(m, k, m.ad[k], 'oz', (m.gecen?.[k] != null ? `Geçen hafta ${ozDeger(m, m.gecen[k])}` : '') + '|' + (m.simdi?.[k] != null ? `Şu an ${ozDeger(m, m.simdi[k])}` : ''))).join('')}</div></div>`;
+  const iyi = ozTur(m) === 'iyi', dg = m.diger || [];
+  return `<div class="kart ozelk ${iyi ? 'iyi' : 'kotu'}"><h4><span class="oztur">${iyi ? '😇 İYİ' : '🤡 KÖTÜ'}</span>${esc(m.an)}</h4><div class="not">${m.kat==='st'?'<b>Kim savunmayı tribünden izliyor?</b> ':''}Haftalık toplam sayılır. Kendi takımına oynayamazsın. Eşitlikte hepsi kazanır.</div>${ozCips(m, m.sec.filter(k => !dg.includes(k)))}${dg.length ? `<details class="diger" data-oz="${m.id}" ${digerAcik[m.id] || dg.some(k => S.slip.some(l => l.m === m.id && l.s === k)) ? 'open' : ''}><summary>Diğer seçenekleri göster <small>${dg.length} takım · uzak ihtimal</small></summary>${ozCips(m, dg)}</details>` : ''}</div>`;
 }
 function vBulten() {
   if (!S.meta) return `<div class="bos">Tahta henüz yazılmadı. Kasa ilk çalışmasını yapınca oranlar burada olacak.</div>`;
@@ -824,7 +827,7 @@ async function animKontrol() {
   animSuruyor = false; kilit = 0; if (bekleyen) { bekleyen = false; ciz(); }
 }
 function ciz() {
-  if($('.news')) newsOpen=$('.news').open;if($('.special'))specialOpen=$('.special').open; if (Date.now() < kilit) { bekleyen = true; return; }
+  if($('.news')) newsOpen=$('.news').open;if($('.special'))specialOpen=$('.special').open; document.querySelectorAll('details.diger').forEach(d => { digerAcik[d.dataset.oz] = d.open; }); if (Date.now() < kilit) { bekleyen = true; return; }
   const c = cuzdan(), iceri = S.hazir && S.user && S.ben, ks = $('#kasa'); ks.hidden = !iceri;
   if (iceri) { const bh = takimAd(S.ben.takim).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); if (ks.dataset.k !== bh) { ks.dataset.k = bh; ks.innerHTML = `<span><b id="kasaSayi"></b> ${coin}</span>${logo(S.ben.takim)}`; gBakiye = hBakiye = null; } bakiyeGit(c?.bakiye ?? 0); } else { ks.dataset.k = ''; gBakiye = hBakiye = null; }
   $('#alt').textContent = S.ben ? takimAd(S.ben.takim) : 'Lig kuponları'; if(iceri&&S.mod==='demo')$('#alt').textContent+=' · DEMO';

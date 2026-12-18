@@ -92,7 +92,10 @@ export function oranlar(snap, { sim = 5000, tohum = null, marj = 1.06, marjSkor 
     return { a: mc.a, b: mc.b, sa: mc.sa, sb: mc.sb, P, sel, kalan: [pl[j][0].length, pl[j][1].length], bek: a.ort.map(o => o.map(x => Math.round(x * 10) / 10)) }; });
   const simdi = Object.fromEntries(M.flatMap(mc => [[mc.a, mc.sa], [mc.b, mc.sb]]));
   const ozel = OZ.map(oz => { const { kat, tur, baslik, birim, yon, deger } = oz, z = { kat, tur, baslik, birim, yon, sel: {}, sec: [], ad: {}, gecen: {}, simdi: {} }, sirali = Object.entries(oz.dip).map(([no, c]) => [+no, c / sim]).sort((p, q) => q[1] - p[1]);
-    if (sirali[0][1] < 0.95) for (const [no, pp] of sirali.filter(q => q[1] >= 0.02).slice(0, 8)) { const key = `oz_kral_${no}`; z.sel[key] = { o: oran(pp, marjOzel, 40), t: 0, y: no }; z.sec.push(key); z.ad[key] = snap.takimlar[no].ad; if (gecen[no]) z.gecen[key] = yuvar(kat, deger(gecen[no])); z.simdi[key] = yuvar(kat, deger(simdi[no])); }
+    // Öne çıkanlar: ihtimali %2 ve üstü olan en fazla 8 takım. Kalanlar "diğer seçenekler"de, oranı en fazla 40.
+    if (sirali[0][1] < 0.95) { z.diger = []; sirali.forEach(([no, pp], i) => { const key = `oz_kral_${no}`, one = pp >= 0.02 && i < 8;
+      z.sel[key] = { o: oran(pp, marjOzel, 40), t: 0, y: no }; z.sec.push(key); if (!one) z.diger.push(key); z.ad[key] = snap.takimlar[no].ad;
+      if (gecen[no]) z.gecen[key] = yuvar(kat, deger(gecen[no])); z.simdi[key] = yuvar(kat, deger(simdi[no])); }); }
     return z; });
   return { maclar: out, ozel };
 }
