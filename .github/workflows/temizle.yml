@@ -6,6 +6,10 @@ on:
         description: 'Eski kuponlar, cüzdanlar, maçlar ve laflar silinsin (takım seçimleri kalır)'
         type: boolean
         default: false
+      hafta:
+        description: 'Yalnızca bu haftayı sil (ör. 8). Boş bırakılırsa eski sistemin tüm verisi silinir.'
+        type: string
+        default: ''
 jobs:
   temizle:
     if: ${{ inputs.onay }}
@@ -18,3 +22,4 @@ jobs:
       - run: node scripts/temizle.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          HAFTA: ${{ inputs.hafta }}
