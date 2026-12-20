@@ -125,7 +125,7 @@ async function gecenToplam(snap, hafta) { // özel bahislerde "Geçen hafta ..."
 async function gisheAc(N, gecenHafta, mevcut, hazir = null, yeni = !mevcut) {
   // mevcut: hafta başladı sayılır (pazartesi sabahı güncelleme), değilse bir sonraki pazartesiden başlayan hafta açılır
   const bas = mevcut ? monday(gun) : addDays(monday(gun), 7), gunler = []; for (let i = 0; i < 7; i++) gunler.push(addDays(bas, i));
-  const snap = hazir && hazir.hafta === N ? structuredClone(hazir) : process.env.ACIK_SNAP ? JSON.parse(fs.readFileSync(process.env.ACIK_SNAP, 'utf8')) : await goruntu(CFG.lig, bas); // ACIK_SNAP: test için kayıtlı görüntü if (snap.hafta !== N) throw new Error(`hafta uyuşmadı: beklenen ${N}, Yahoo ${snap.hafta}`);
+  const snap = hazir && hazir.hafta === N ? structuredClone(hazir) : process.env.ACIK_SNAP ? JSON.parse(fs.readFileSync(process.env.ACIK_SNAP, 'utf8')) : await goruntu(CFG.lig, bas); /* ACIK_SNAP: test için kayıtlı görüntü */ if (snap.hafta !== N) throw new Error(`hafta uyuşmadı: beklenen ${N}, Yahoo ${snap.hafta}`);
   for (const m of snap.maclar) { m.sa = m.sa.map(() => 0); m.sb = m.sb.map(() => 0); } // hafta başlamadı: herkes sıfırdan
   snap.takvim = await takvim(gunler);
   const ilk = gunler.map(g => snap.takvim[g]?.ilk).filter(Boolean).sort()[0]; if (!ilk) throw new Error('haftada maç bulunamadı');
@@ -142,7 +142,7 @@ async function gisheAc(N, gecenHafta, mevcut, hazir = null, yeni = !mevcut) {
   if (db) {
     const w = db.batch(), kap = TS.fromDate(kapanis), gnc = TS.fromDate(simdi);
     for (const [id, d] of Object.entries(docs)) w.set(db.doc('maclar/' + id), { ...d, durum: 'acik', kapanis: kap, guncel: gnc });
-    const M = { ...meta, kapanis: kap, guncel: gnc }; w.set(db.doc('meta/durum'), M, { mergeFields: Object.keys(M) }); // alanların tamamı yenilenir (eski bülten satırları kalmaz) w.set(db.doc('ozel/ayar'), { ntfy: process.env.NTFY_TOPIC || '' }, { merge: true }); await w.commit();
+    const M = { ...meta, kapanis: kap, guncel: gnc }; w.set(db.doc('meta/durum'), M, { mergeFields: Object.keys(M) }); /* alanların tamamı yenilenir, eski bülten satırları kalmaz */ w.set(db.doc('ozel/ayar'), { ntfy: process.env.NTFY_TOPIC || '' }, { merge: true }); await w.commit();
     if (yeni || process.env.DEMO_AC) await bildir(`Hafta ${N} gişesi açıldı ☕`, `${B.giris}\nKapanış: ${trSaat(kapanis)}`);
     log(`Hafta ${N} tahmin tahtası ${mevcut ? 'güncellendi' : 'açıldı'}. Kapanış ${kapanis.toISOString()} (TR ${trSaat(kapanis)}).`);
   } else {
