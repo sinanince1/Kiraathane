@@ -1,13 +1,16 @@
 name: Kıraathane
 on:
   schedule:
-    - cron: '0 5 * * 0'    # pazar TR 08:00 — gelecek haftanın tahmin gişesi açılır
-    - cron: '0 7 * * *'    # her gün TR 10:00 — canlı skorlar; pazartesi: biten haftanın puanları + son oranlar
-    - cron: '0 8 * * *'    # TR 11:00 — ilki gecikir ya da uzayan maç yüzünden yapamazsa (yapıldıysa atlar)
-    - cron: '0 17 * * 0'   # pazar TR 20:00 — hatırlatma: kuponu boş olanlar
-    - cron: '0 15 * * 1'   # pazartesi TR 18:00 — son saatler hatırlatması
-    - cron: '15 1 * * 2'   # salı TR 04:15 — gişe kapandı: kuponlar herkese açılır
-    - cron: '15 4 * * 2'   # salı TR 07:15 — kapanış geç olduysa ikinci deneme
+    # GitHub zamanlanmış işleri saatlerce geciktirebiliyor (21-22 Aralık'ta 6-9 saat). Asıl tetik her sabah
+    # Claude'un zamanlanmış görevi (workflow_dispatch). Aşağıdakiler yedek; tam saat başı yoğun olduğu için dakikalar kaydırıldı.
+    - cron: '11 5 * * 0'   # pazar TR 08:11 — gelecek haftanın tahmin gişesi açılır
+    - cron: '47 6 * * *'   # her gün TR 09:47 — canlı skorlar; pazartesi: biten haftanın puanları + son oranlar
+    - cron: '29 9 * * *'   # TR 12:29 — yedek (yapıldıysa tekrar yazar, zararı yok)
+    - cron: '41 13 * * *'  # TR 16:41 — yedek
+    - cron: '7 17 * * 0'   # pazar TR 20:07 — hatırlatma: kuponu boş olanlar
+    - cron: '7 15 * * 1'   # pazartesi TR 18:07 — son saatler hatırlatması
+    - cron: '7 0 * * 2'    # salı TR 03:07 — gişe kapandı: kuponlar herkese açılır
+    - cron: '17 4 * * 2'   # salı TR 07:17 — kapanış geç olduysa ikinci deneme
   workflow_dispatch:
     inputs:
       yenile:
